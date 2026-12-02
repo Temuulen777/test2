@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coffee Namu — Бялуу</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <main class="home">
+    <header class="home__header">
+      <img class="logo" src="assets/namu-logo.png" alt="coffee namu" width="69" height="40" />
+
+      <div class="pickup-wrap">
+        <button class="pickup" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="pickup__label">Очиж авах</span>
+          <span class="pickup__branch">
+            <img src="assets/pin.svg" alt="" width="9.75" height="12.981" />
+            <span class="pickup__name"><b class="js-branch-name">IC Tower</b><span class="js-branch-floor">2 давхарт</span></span>
+            <img class="pickup__chevron" src="assets/chevron.svg" alt="" width="6.33363" height="11.7649" />
+          </span>
+        </button>
+        <ul class="pickup__menu" role="listbox" hidden></ul>
+      </div>
+    </header>
+
+    <div class="cake-rows" id="cake-rows"></div>
+  </main>
+
+  <!-- Product page: opens when a cake is tapped (#cake-N). Laid out like the shop's product page. -->
+  <section class="product" id="product" hidden aria-labelledby="product-title">
+    <div class="product__bar">
+      <button class="product__back" id="product-back" type="button" aria-label="Буцах">
+        <img src="assets/chevron.svg" alt="" width="6.33363" height="11.7649" />
+      </button>
+      <img class="product__logo" src="assets/namu-logo.png" alt="coffee namu" width="52" height="30" />
+      <button class="product__cart" id="product-cart" type="button" aria-label="Сагс">
+        <img src="assets/basket.svg" alt="" width="14" height="16" />
+        <span class="cart-button__badge js-cart-badge" hidden>0</span>
+      </button>
+    </div>
+
+    <div class="product__inner">
+      <!-- Photo + thumbnail -->
+      <div class="product__gallery">
+        <img class="product__photo" id="product-photo" src="" alt="" width="225" height="344" />
+        <div class="product__thumbs">
+          <button class="product__thumb" type="button" aria-current="true" aria-label="Зураг 1">
+            <img id="product-thumb" src="" alt="" width="225" height="344" />
+          </button>
+        </div>
+      </div>
+
+      <div class="product__details">
+        <div class="product__brandrow">
+          <span class="product__brand"><img src="assets/namu-logo.png" alt="" width="35" height="20" />COFFEE NAMU</span>
+          <button class="product__share" id="product-share" type="button" aria-label="Хуваалцах">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6"/><path d="M21 11H11a7 7 0 0 0-7 7v1"/></svg>
+          </button>
+        </div>
+
+        <h1 class="product__title" id="product-title"></h1>
+        <p class="product__price" id="product-price"></p>
+
+        <div class="product__desc">
+          <p>🎄 Шинэ жилийн баярын ширээг тань чимэх Coffee Namu-гийн амтат, дэгжин бялууны 12-р сарын 30, 31-ний өдрүүдийн урьдчилсан захиалга эхэллээ.🎂</p>
+          <p>Хүргэлтийн үйлчилгээ байхгүй тул та доорх салбаруудаас өөрт ойр салбараа сонгон, урьдчилсан захиалгаа хийнэ үү.</p>
+        </div>
+
+        <p class="product__code" id="product-code-row" hidden>Бүтээгдэхүүний код: <b id="product-code"></b></p>
+
+        <div class="product__options">
+          <div class="chip-group">
+            <span class="chip-group__label">Хэмжээ</span>
+            <div class="chips js-size-chips" role="radiogroup" aria-label="Хэмжээ">
+              <button class="chip" type="button" role="radio" aria-checked="false" data-value="15">15 см</button>
+              <button class="chip" type="button" role="radio" aria-checked="true" data-value="21">21 см</button>
+            </div>
+          </div>
+          <div class="chip-group">
+            <span class="chip-group__label"><img src="assets/calendar.svg" alt="" width="11.375" height="13" />Захиалга очиж авах өдөр</span>
+            <div class="chips js-date-chips" role="radiogroup" aria-label="Өдөр"></div>
+          </div>
+          <div class="chip-group">
+            <span class="chip-group__label"><img src="assets/clock.svg" alt="" width="13" height="13" />Захиалга очиж авах цаг</span>
+            <div class="chips js-time-chips" role="radiogroup" aria-label="Цаг"></div>
+          </div>
+        </div>
+
+        <div class="product__actions">
+          <div class="qty" role="group" aria-label="Тоо ширхэг">
+            <button class="qty__btn" id="qty-minus" type="button" aria-label="Хасах">−</button>
+            <span class="qty__value" id="qty-value">1</span>
+            <button class="qty__btn" id="qty-plus" type="button" aria-label="Нэмэх">+</button>
+          </div>
+          <button class="product__add" id="product-add" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+            САГСЛАХ
+          </button>
+          <button class="product__order" id="product-order" type="button">ЗАХИАЛАХ</button>
+        </div>
+
+        <!-- More information (open by default, like the shop page) -->
+        <details class="product__info" open>
+          <summary>Дэлгэрэнгүй мэдээлэл</summary>
+          <div class="product__info-body">
+            <div id="product-feature-block" hidden>
+              <h3>Онцлог, шинж чанар:</h3>
+              <p id="product-feature"></p>
+            </div>
+
+            <h3>Бялууны хэмжээний сонголт:</h3>
+            <p>15 см (5 зүсэм) — 89,800₮<br />21 см (10 зүсэм)</p>
+
+            <p>Урьдчилсан захиалгын үед гарч болох эрсдэлээс сэргийлэн доорх бяцхан санамжийг хүргэж байна. Үйлчлүүлэгч та бүхэн доорх мэдээлэлтэй сайтар танилцаж, өөрийн захиалгаа хийнэ үү. Баярлалаа.</p>
+
+            <h3>Захиалгын санамж:</h3>
+            <ol>
+              <li>Та бялуугаа авах өдөр, цаг, салбараа сайтар нягталж баталгаажуулна уу. Захиалсан бялуугаа зөвхөн сонгосон салбараасаа авах боломжтойг анхаараарай.</li>
+              <li>Захиалгын цагийг өөрчлөх, хойшлуулах боломжгүй тул товлосон цагтаа ирэхийг хүсье. <b>Хоцорсон тохиолдолд хуваарийн дагуу ирсэн үйлчлүүлэгчдийн захиалгыг эхэлж олгохыг анхаарна уу.</b></li>
+              <li>E-barimt-аа бялуугаа хүлээн авах үедээ тухайн салбараас авна.</li>
+              <li>Та захиалгаа бүртгүүлсэн утасны дугаараар хүлээн авах тул төлбөрийн гүйлгээний утга дээр өөрийн болон нэмэлт холбоо барих утасны дугаараа бичиж үлдээнэ үү.</li>
+              <li>Хүргэлтийн үйлчилгээ байхгүй тул өөрт ойр салбарыг сонгоорой.</li>
+            </ol>
+
+            <h3>Зөвлөмж:</h3>
+            <ul>
+              <li>Бялууны амт, чанарыг бүрэн мэдрэхийн тулд хөргүүрээс гаргасны дараа удаалгүй хэрэглэхийг зөвлөж байна.</li>
+            </ul>
+
+            <h3>Төлбөрийн нөхцөл:</h3>
+            <p>Та бүх төрлийн төлбөрийн хэрэгслээр худалдан авалт хийх боломжтой. Мөн дараах дараа төлөлтийн үйлчилгээг ашиглан төлбөрөө хүүгүй, хуваан төлөх нөхцөлөөр бялуугаа захиалаарай.</p>
+            <ul>
+              <li>PocketZero</li>
+              <li>Storepay</li>
+              <li>Sono</li>
+            </ul>
+
+            <h3>📍Хаяг, байршил:</h3>
+            <p class="product__addresses">
+              Салбар 1: СБД, 1-р хороо, IC Tower, 2 давхарт<br />
+              Салбар 2: СБД, 8-р хороо, Central Tower, 2 давхарт<br />
+              Салбар 3: ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр<br />
+              Салбар 4: СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт<br />
+              Салбар 5: ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт<br />
+              Салбар 6: СБД, 1-р хороо, Хуримын ордны зүүн хаалга<br />
+              Салбар 7: ХУД, 19-р хороо, Sila Centre, 2 давхарт<br />
+              Салбар 8: ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар
+            </p>
+
+            <p><b>☎️ Холбогдох дугаар:</b> <a href="tel:77724422">7772-4422</a></p>
+          </div>
+        </details>
+
+        <!-- Pay later options -->
+        <div class="paylater">
+          <div class="paylater__card">
+            <img src="assets/pocket.png" alt="Pocket" width="48" height="45" />
+            <div><b>Pocket урьдчилгаагүй хувааж төл</b><span>Урьдчилгаагүй, шимтгэлгүй 30-90 хоногт 2-6 хувааж төл.</span></div>
+          </div>
+          <div class="paylater__card">
+            <img src="assets/storepay.jpg" alt="StorePay" width="48" height="48" />
+            <div><b>StorePay</b><span>Ашиглан 4 хуваан төлөх боломжтой</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other cakes -->
+    <section class="similar" aria-labelledby="similar-title">
+      <h2 class="similar__title" id="similar-title">Төстэй бүтээгдэхүүн</h2>
+      <div class="similar__grid" id="similar-grid"></div>
+    </section>
+  </section>
+
+  <!-- Small cart icon, bottom-right -->
+  <button class="cart-button" id="cart-button" type="button" aria-label="Сагс">
+    <img src="assets/basket.svg" alt="" width="14" height="16" />
+    <span class="cart-button__badge" id="cart-badge" hidden>0</span>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Cart sheet (Figma: Cart) -->
+  <div class="sheet" id="cart-sheet" hidden>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet__top">
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="sheet-title">Сагсанд <span id="sheet-count">(0)</span></h2>
+
+          <!-- Pickup: branch | date | time (Figma: Location 54:1416). Tap to edit -->
+          <div class="pickup-card" id="pickup-card">
+            <button class="pickup-card__summary" id="pickup-card-toggle" type="button" aria-expanded="false" aria-controls="pickup-card-fields">
+              <span class="pickup-card__label">Очиж авах</span>
+              <span class="pickup-card__info">
+                <span class="pickup-card__cell"><img src="assets/pin.svg" alt="" width="9.75" height="12.981" /><b class="js-branch-name">IC Tower</b></span>
+                <span class="pickup-card__cell pickup-card__cell--pill"><img src="assets/calendar.svg" alt="" width="11.375" height="13" /><b class="js-date-text">12/30</b></span>
+                <span class="pickup-card__cell pickup-card__cell--pill"><img src="assets/clock.svg" alt="" width="13" height="13" /><b class="js-time-text">09:00-12:00</b></span>
+                <img class="pickup-card__chevron" src="assets/chevron-down.svg" alt="" width="10.9753" height="5.88123" />
+              </span>
+            </button>
+
+            <div class="pickup-card__fields" id="pickup-card-fields" hidden>
+              <div class="chip-group">
+                <span class="chip-group__label"><img src="assets/pin.svg" alt="" width="9.75" height="12.981" />Захиалга очиж авах салбар</span>
+                <div class="chips js-branch-chips" role="radiogroup" aria-label="Салбар"></div>
+              </div>
+              <div class="chip-group">
+                <span class="chip-group__label"><img src="assets/calendar.svg" alt="" width="11.375" height="13" />Захиалга очиж авах өдөр</span>
+                <div class="chips js-date-chips" role="radiogroup" aria-label="Өдөр"></div>
+              </div>
+              <div class="chip-group">
+                <span class="chip-group__label"><img src="assets/clock.svg" alt="" width="13" height="13" />Захиалга очиж авах цаг</span>
+                <div class="chips js-time-chips" role="radiogroup" aria-label="Цаг"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet__summary" id="sheet-summary"></div>
+      </div>
+
+      <ul class="sheet__items" id="sheet-items"></ul>
+
+      <button class="sheet__order" id="order-button" type="button">Захиалах</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    // branches, cakes, S1_PRICE, pickupDates, timeSlots: see data.js
+
+    // Feature text from the shop page; add the rest when the shop sends them
+    const features = {
+      6: "Какаоны нунтгаар бүрсэн, зөөлөн маскарпоне кремтэй сонгодог тирамису бялуу. Кофены анхилуун амттай баярын ширээний сонголт.",
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+    const price = (i) => Number(cakes[i][1].replace(/\D/g, ""));
+    const money = (n) => n.toLocaleString("en-US");
+
+    // Cart keys: "3" is cake 3 in 21 см, "3-15" is cake 3 in 15 см
+    const cartKey = (i, size) => (size === 15 ? i + "-15" : String(i));
+    const keyInfo = (k) => {
+      const [i, s] = String(k).split("-");
+      return { i: Number(i), size: s === "15" ? 15 : 21 };
+    };
+    const keyPrice = (k) => {
+      const { i, size } = keyInfo(k);
+      return size === 15 ? Number(S1_PRICE.replace(/\D/g, "")) : price(i);
+    };
+    // Both sizes: 21см (10 slices) and 15см (5 slices)
+    const slices = (n) => `<span class="cake__slices"><img src="assets/slice.svg" alt="" width="13" height="11.375" />${n}</span>`;
+    const meta = `<span class="cake__meta"><span class="cake__size">21см<span>·</span>${slices(10)}</span><span class="cake__size">15см<span>·</span>${slices(5)}</span></span>`;
+
+    // "Эрэлттэй" tag on the top-right of a cake photo
+    const hotBadge = `<span class="hot-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.7 7-6.8 0-3.4-2.2-5.6-3.6-7.2-.4 2-1.4 3.2-2.6 3.7C13.5 8 12.5 4.6 9.5 2c.3 3.4-1.6 5.6-3.1 7.4C5 11.1 5 12.8 5 15.2 5 19.3 8 22 12 22z"/></svg>
+              Эрэлттэй
+            </span>`;
+
+    // "15 см / 89,800₮ | 21 см / 139,800₮" under a cake name
+    const sizePrices = (priceText) => `
+      <span class="size-price">
+        <span class="size-price__col"><span class="size-price__size">15см<span>·</span>${slices(5)}</span><b>${S1_PRICE}</b></span>
+        <span class="size-price__col"><span class="size-price__size">21см<span>·</span>${slices(10)}</span><b>${priceText}</b></span>
+      </span>`;
+
+    // ---- Small message at the bottom ("added to cart" etc.) ----
+    let toastTimer = 0;
+    function toast(text) {
+      const t = $("toast");
+      t.textContent = text;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (t.hidden = true), 2200);
+    }
+
+    // ---- Branch: header dropdown + chips (product page and cart sheet) ----
+    const pickers = $$(".pickup-wrap");
+    const fromUrl = new URLSearchParams(location.search).get("branch");
+    const savedBranch = localStorage.getItem("namu-branch");
+    let current = branches[fromUrl] ? fromUrl : branches[savedBranch] ? savedBranch : "1";
+
+    const chip = (value, label, on) =>
+      `<button class="chip" type="button" role="radio" data-value="${value}" aria-checked="${on}">${label}</button>`;
+
+    function selectBranch(id) {
+      current = id;
+      localStorage.setItem("namu-branch", id);
+      const [name, floor] = branches[id];
+      $$(".js-branch-name").forEach((el) => (el.textContent = name));
+      $$(".js-branch-floor").forEach((el) => (el.textContent = floor));
+      // Keep the choice in the URL (and the open cake, if any) without a new history entry
+      history.replaceState(history.state, "", "?branch=" + id + location.hash);
+      const options = branchOrder.map((bid) => {
+        const [n, f, desc] = branches[bid];
+        return `
+        <li>
+          <button class="pickup__option" type="button" role="option" data-id="${bid}" aria-selected="${bid === current}">
+            <span class="pickup__option-name"><img src="assets/pin.svg" alt="" width="9.75" height="12.981" /><b>${n}</b>${f ? `<span>${f}</span>` : ""}</span>
+            ${desc ? `<span class="pickup__option-desc">${desc}</span>` : ""}
+          </button>
+        </li>`;
+      }).join("");
+      pickers.forEach((p) => (p.querySelector(".pickup__menu").innerHTML = options));
+      $$(".js-branch-chips").forEach((el) =>
+        (el.innerHTML = branchOrder.map((bid) => chip(bid, `${branches[bid][0]} салбар`, bid === current)).join("")));
+    }
+
+    function setOpen(picker, open) {
+      picker.querySelector(".pickup__menu").hidden = !open;
+      picker.querySelector(".pickup").setAttribute("aria-expanded", open);
+    }
+
+    pickers.forEach((picker) => {
+      const btn = picker.querySelector(".pickup");
+      btn.addEventListener("click", () => setOpen(picker, picker.querySelector(".pickup__menu").hidden));
+      picker.querySelector(".pickup__menu").addEventListener("click", (e) => {
+        const opt = e.target.closest(".pickup__option");
+        if (!opt) return;
+        selectBranch(opt.dataset.id);
+        setOpen(picker, false);
+        btn.focus();
+      });
+    });
+    document.addEventListener("click", (e) => {
+      pickers.forEach((p) => { if (!p.contains(e.target)) setOpen(p, false); });
+    });
+
+    // ---- Pick-up date / time (shared by product page and cart sheet) ----
+    // Pre-order rules: pick-up only on Dec 30 and 31, in one of three time slots
+
+    const savedPickup = JSON.parse(localStorage.getItem("namu-pickup") || "{}");
+    let pickupDate = pickupDates.some(([v]) => v === savedPickup.date) ? savedPickup.date : pickupDates[0][0];
+    let pickupTime = timeSlots.includes(savedPickup.time) ? savedPickup.time : timeSlots[0];
+
+    function renderPickup() {
+      $$(".js-date-chips").forEach((el) =>
+        (el.innerHTML = pickupDates.map(([v, label]) => chip(v, label, v === pickupDate)).join("")));
+      $$(".js-date-text").forEach((el) => (el.textContent = pickupDate));
+      $$(".js-time-text").forEach((el) => (el.textContent = pickupTime));
+      $$(".js-time-chips").forEach((el) =>
+        (el.innerHTML = timeSlots.map((t) => chip(t, t, t === pickupTime)).join("")));
+      localStorage.setItem("namu-pickup", JSON.stringify({ date: pickupDate, time: pickupTime }));
+    }
+
+    document.addEventListener("click", (e) => {
+      const c = e.target.closest(".chip");
+      if (!c) return;
+      if (c.parentElement.classList.contains("js-branch-chips")) selectBranch(c.dataset.value);
+      else if (c.parentElement.classList.contains("js-date-chips")) { pickupDate = c.dataset.value; renderPickup(); }
+      else if (c.parentElement.classList.contains("js-time-chips")) { pickupTime = c.dataset.value; renderPickup(); }
+      else if (c.parentElement.classList.contains("js-size-chips")) setSize(Number(c.dataset.value));
+    });
+
+    const pickupToggle = $("pickup-card-toggle");
+    const pickupFields = $("pickup-card-fields");
+    pickupToggle.addEventListener("click", () => {
+      const open = pickupFields.hidden;
+      pickupFields.hidden = !open;
+      pickupToggle.setAttribute("aria-expanded", open);
+    });
+
+    selectBranch(current);
+    renderPickup();
+
+    // "САГСЛАХ" button that slides up over a cake photo on hover
+    const quickAdd = (i) => `
+      <button class="quick-add" type="button" data-add="${i}" aria-label="${cakes[i][0]} сагслах">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+        САГСЛАХ
+      </button>`;
+
+    // ---- Cake grid: tap a cake to open its product page ----
+    const card = ([name, priceText, img], i) => `
+      <div class="cake" data-i="${i}">
+        <a class="cake__select" href="#cake-${i + 1}">
+          <span class="cake__image">
+            <img class="cake__photo" src="assets/${img}" alt="${name}" width="225" height="344" loading="lazy" />
+            ${hotBadge}
+            ${quickAdd(i)}
+          </span>
+          <span class="cake__text">
+            <span class="cake__name">${name}</span>
+            ${sizePrices(priceText)}
+          </span>
+        </a>
+      </div>`;
+
+    let html = "";
+    for (let i = 0; i < cakes.length; i += 2) {
+      html += `<div class="cake-row">${cakes.slice(i, i + 2).map((c, j) => card(c, i + j)).join("")}</div>`;
+    }
+    $("cake-rows").innerHTML = html;
+
+    // ---- Product page ----
+    const product = $("product");
+    let productIndex = -1;
+    let qty = 1;
+    let scrollBefore = 0;
+
+    let productSize = 21;
+    function setSize(size) {
+      productSize = size;
+      $$(".js-size-chips .chip").forEach((c) => c.setAttribute("aria-checked", Number(c.dataset.value) === size));
+      $("product-price").textContent = size === 15 ? S1_PRICE : cakes[productIndex][1];
+    }
+
+    function renderQty() {
+      $("qty-value").textContent = qty;
+      $("qty-minus").disabled = qty <= 1;
+    }
+
+    function showProduct(i) {
+      productIndex = i;
+      const [name, priceText, img, code] = cakes[i];
+      $("product-photo").src = `assets/${img}`;
+      $("product-photo").alt = name;
+      $("product-thumb").src = `assets/${img}`;
+      // "Онцлог, шинж чанар" only where the shop has written it
+      $("product-feature").textContent = features[i] || "";
+      $("product-feature-block").hidden = !features[i];
+      renderSimilar(i);
+      $("product-title").textContent = name;
+      $("product-price").textContent = priceText;
+      // Product code: shown once the shop gives it (only Red Velvet so far)
+      $("product-code").textContent = code || "";
+      $("product-code-row").hidden = !code;
+      document.title = `${name} — Coffee Namu`;
+      qty = 1;
+      renderQty();
+      setSize(21);
+      if (product.hidden) scrollBefore = window.scrollY;
+      product.hidden = false;
+      document.body.classList.add("product-open");
+      product.scrollTop = 0;
+      if (window.namuReveal) window.namuReveal(product);   // replay the scroll-in animation
+      $("product-back").focus({ preventScroll: true });
+    }
+
+    function hideProduct() {
+      if (product.hidden) return;
+      product.hidden = true;
+      document.body.classList.remove("product-open");
+      document.title = "Coffee Namu — Бялуу";
+      window.scrollTo(0, scrollBefore);
+      productIndex = -1;
+    }
+
+    // The URL hash drives the product page, so the browser's back button closes it
+    let openedFromList = false;
+    function route() {
+      const m = location.hash.match(/^#cake-(\d+)$/);
+      const i = m ? Number(m[1]) - 1 : -1;
+      if (cakes[i]) showProduct(i); else hideProduct();
+    }
+    window.addEventListener("hashchange", () => { openedFromList = true; route(); });
+
+    $("product-back").addEventListener("click", () => {
+      if (openedFromList) return history.back();
+      // Opened straight from a shared link: just close it
+      history.replaceState(null, "", location.pathname + location.search);
+      hideProduct();
+    });
+
+    // ---- Similar cakes under the product (the next four in the list) ----
+    function renderSimilar(current) {
+      const picks = [1, 2, 3, 4].map((k) => (current + k) % cakes.length);
+      $("similar-grid").innerHTML = picks.map((i) => `
+        <a class="similar__card" href="#cake-${i + 1}">
+          <span class="similar__photo">
+            <img src="assets/${cakes[i][2]}" alt="${cakes[i][0]}" width="225" height="344" loading="lazy" />
+            ${hotBadge}
+            ${quickAdd(i)}
+          </span>
+          <span class="similar__name">${cakes[i][0]}</span>
+          ${sizePrices(cakes[i][1])}
+        </a>`).join("");
+    }
+
+    // Any "САГСЛАХ" on a photo adds one cake without opening its page
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".quick-add");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const i = Number(btn.dataset.add);
+      cart[i] = (cart[i] || 0) + 1;
+      saveCart();
+      toast(`${cakes[i][0]} · 1ш сагсанд нэмэгдлээ`);
+    }, true);
+
+    $("qty-minus").addEventListener("click", () => { if (qty > 1) { qty--; renderQty(); } });
+    $("qty-plus").addEventListener("click", () => { qty++; renderQty(); });
+
+    function addToCart() {
+      const k = cartKey(productIndex, productSize);
+      cart[k] = (cart[k] || 0) + qty;
+      saveCart();
+      const icon = $("product-cart");
+      icon.classList.remove("bump"); void icon.offsetWidth; icon.classList.add("bump");
+    }
+
+    $("product-add").addEventListener("click", () => {
+      addToCart();
+      toast(`${cakes[productIndex][0]} ${productSize} см · ${qty}ш сагсанд нэмэгдлээ`);
+    });
+
+    // "ЗАХИАЛАХ" goes to the checkout page
+    const goCheckout = () => (location.href = "cart.html?branch=" + current);
+    $("product-order").addEventListener("click", () => {
+      addToCart();
+      goCheckout();
+    });
+
+    $("product-share").addEventListener("click", async () => {
+      const data = { title: cakes[productIndex][0] + " — Coffee Namu", url: location.href };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(location.href); toast("Холбоос хуулагдлаа"); }
+      } catch (_) { /* user cancelled */ }
+    });
+
+    // ---- Cart ----
+    const cart = JSON.parse(localStorage.getItem("namu-cart") || "{}");
+    const cartBtn = $("cart-button");
+    const sheet = $("cart-sheet");
+
+    function saveCart() {
+      localStorage.setItem("namu-cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("namu-cart"));   // updates the cart count in the top bar
+      renderCart();
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart).filter(([k]) => cakes[keyInfo(k).i]);
+      const count = entries.reduce((a, [, n]) => a + n, 0);
+      const total = entries.reduce((s, [k, n]) => s + keyPrice(k) * n, 0);
+      const nameOf = (k) => cakes[keyInfo(k).i][0];
+
+      [$("cart-badge"), ...$$(".js-cart-badge")].forEach((badge) => {
+        badge.textContent = count;
+        badge.hidden = count === 0;
+      });
+
+      $("sheet-count").textContent = `(${count})`;
+
+      $("sheet-summary").innerHTML = entries.length
+        ? entries.map(([k, n]) => `
+            <div class="sheet__line"><span>${nameOf(k)} · ${keyInfo(k).size} см</span><span>${n}ш · ${money(keyPrice(k) * n)}₮</span></div>`).join("")
+          + `<div class="sheet__line sheet__line--total"><span>Нийт</span><span>${money(total)} ₮</span></div>`
+        : `<div class="sheet__empty">Сагс хоосон байна</div>`;
+
+      $("sheet-items").innerHTML = entries.map(([k, n]) => { const { i, size } = keyInfo(k); return `
+        <li class="bag-item" data-i="${k}">
+          <div class="bag-item__top">
+            <img class="bag-item__photo" src="assets/${cakes[i][2]}" alt="${cakes[i][0]}" width="80" height="52" />
+            <div class="bag-item__text">
+              <span class="cake__meta"><span class="cake__size">${size}см<span>·</span>${slices(size === 15 ? 5 : 10)}</span></span>
+              <span class="cake__name">${cakes[i][0]}</span>
+              <span class="cake__price">${money(keyPrice(k))}₮</span>
+            </div>
+            <div class="bag-item__controls">
+              <button class="bag-item__remove" type="button" aria-label="Устгах"><img src="assets/close-small.svg" alt="" width="32" height="32" /></button>
+              <div class="bag-item__qty">
+                <button class="bag-item__minus" type="button" aria-label="Хасах" ${n <= 1 ? "disabled" : ""}>
+                  <img src="assets/${n <= 1 ? "minus.svg" : "minus-active.svg"}" alt="" width="40" height="40" />
+                </button>
+                <span class="bag-item__count">${n}</span>
+                <button class="bag-item__plus" type="button" aria-label="Нэмэх"><img src="assets/plus.svg" alt="" width="40" height="40" /></button>
+              </div>
+            </div>
+          </div>
+          <div class="bag-item__total">${money(keyPrice(k) * n)}₮</div>
+        </li>`; }).join("");
+
+      $("order-button").disabled = entries.length === 0;
+    }
+
+    function openSheet() {
+      sheet.hidden = false;
+      document.body.classList.add("sheet-open");
+    }
+    function closeSheet() {
+      sheet.hidden = true;
+      document.body.classList.remove("sheet-open");
+    }
+
+    cartBtn.addEventListener("click", openSheet);
+    $("order-button").addEventListener("click", goCheckout);
+    $("product-cart").addEventListener("click", openSheet);
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) return closeSheet();            // tap on the dark backdrop
+      const item = e.target.closest(".bag-item");
+      if (!item) return;
+      const i = item.dataset.i;
+      if (e.target.closest(".bag-item__remove")) delete cart[i];
+      else if (e.target.closest(".bag-item__plus")) cart[i] += 1;
+      else if (e.target.closest(".bag-item__minus") && cart[i] > 1) cart[i] -= 1;
+      else return;
+      saveCart();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const openPicker = pickers.find((p) => !p.querySelector(".pickup__menu").hidden);
+      if (openPicker) { setOpen(openPicker, false); openPicker.querySelector(".pickup").focus(); }
+      else if (!sheet.hidden) closeSheet();
+      else if (!product.hidden) $("product-back").click();
+    });
+
+    renderCart();
+    route();
+  </script>
+</body>
+</html>

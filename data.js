@@ -1,0 +1,34 @@
+// Shared shop data: used by home.html (cake list + product page) and cart.html (checkout).
+
+// id -> [name, floor, description]. Ids 1–5 match the branch list page (?branch=N).
+const branches = {
+  1: ["IC Tower", "2 давхарт", "Буянгийн зам дагуу"],
+  2: ["Central Tower", "2 давхарт", "Талбайн хажууд"],
+  3: ["Gerlug vista", "58/7", "Хан-Уул Имартын хажууд"],
+  4: ["Altan Joloo Tower", "1 давхарт", "Циркийн хойно"],
+  5: ["Tara Center", "2 давхарт", "Рапит хотхоны зүүн талд"],
+  6: ["Хуримын ордон", "", ""],
+  7: ["Śila Centre", "", ""],
+  8: ["Silk Bazaar", "", ""],
+};
+// Display order (same as the shop's product page)
+const branchOrder = ["1", "2", "6", "4", "7", "8", "5", "3"];
+
+// [name, 21см price, photo, product code]
+const cakes = [
+  ["Red Velvet Cake", "139,800₮", "cake-1.png", "2710030"],
+  ["Oreo Cheese Cake", "139,800₮", "cake-2.png"],
+  ["Strawberry Cake", "129,800₮", "cake-3.png"],
+  ["Rich Cheese Cake", "139,800₮", "cake-4.png"],
+  ["Matilda Cake", "99,800₮", "cake-5.png"],
+  ["Oreo Cake", "139,800₮", "cake-6.png"],
+  ["Real Tiramisu Cake", "119,800₮", "cake-7.png"],
+  ["Gangnam Passion Cake", "109,800₮", "cake-8.png"],
+  ["Choco Blue Velvet", "139,800₮", "cake-9.png"],
+];
+
+const S1_PRICE = "89,800₮";   // 15см price, same for every cake
+
+// Pick-up: only Dec 30 and 31, in one of three time slots
+const pickupDates = [["12/30", "12-р сарын 30"], ["12/31", "12-р сарын 31"]];
+const timeSlots = ["09:00-12:00", "12:00-15:00", "15:00-17:00"];

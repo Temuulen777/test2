@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon button">
+<rect x="0.5" y="0.5" width="39" height="39" rx="1.5" fill="white"/>
+<rect x="0.5" y="0.5" width="39" height="39" rx="1.5" stroke="#EFEFEF"/>
+<path id="&#239;&#129;&#168;" d="M28.125 20C28.125 20.5469 27.6953 20.9375 27.1875 20.9375H12.8125C12.2656 20.9375 11.875 20.5469 11.875 20.0391C11.875 19.4922 12.2656 19.0625 12.8125 19.0625H27.1875C27.6953 19.0625 28.125 19.4922 28.125 20Z" fill="#222222"/>
+</g>
+</svg>

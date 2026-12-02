@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coffee Namu — Сагс</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <main class="checkout">
+    <h1 class="checkout__title">Сагс</h1>
+
+    <div class="checkout__grid">
+      <!-- Cakes in the cart -->
+      <section class="checkout__items" aria-label="Сагсан дахь бялуу">
+        <ul class="order-list" id="order-list"></ul>
+        <div class="checkout__empty" id="checkout-empty" hidden>
+          <p>Сагс хоосон байна</p>
+          <a class="checkout__continue js-home-link" href="home.html">Бялуу сонгох</a>
+        </div>
+      </section>
+
+      <!-- Order summary -->
+      <aside class="summary" aria-labelledby="summary-title">
+        <h2 class="summary__title" id="summary-title">Захиалгын мэдээлэл</h2>
+        <div class="summary__line"><span id="summary-count">Бүтээгдэхүүн (0)</span><span id="summary-subtotal">0₮</span></div>
+        <div class="summary__line"><span>Хүргэлт</span><span class="summary__muted">Салбараас очиж авна</span></div>
+        <div class="summary__line summary__line--total"><span>Нийт дүн</span><span id="summary-total">0₮</span></div>
+        <!-- Customer details (saved from the person icon in the top bar) -->
+        <button class="summary__customer" id="summary-customer" type="button"></button>
+        <button class="summary__order" id="checkout-order" type="button">ЗАХИАЛАХ</button>
+        <a class="summary__continue js-home-link" href="home.html">ХУДАЛДАН АВАЛТ ҮРГЭЛЖЛҮҮЛЭХ</a>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => n.toLocaleString("en-US");
+    const num = (text) => Number(text.replace(/\D/g, ""));
+
+    // Same storage as the cake page: cart keys "3" (21 см) and "3-15" (15 см)
+    const cart = JSON.parse(localStorage.getItem("namu-cart") || "{}");
+    const pickup = JSON.parse(localStorage.getItem("namu-pickup") || "{}");
+    const fromUrl = new URLSearchParams(location.search).get("branch");
+    const branchId = branches[fromUrl] ? fromUrl : branches[localStorage.getItem("namu-branch")] ? localStorage.getItem("namu-branch") : "1";
+    const dateLabel = (pickupDates.find(([v]) => v === pickup.date) || pickupDates[0])[1];
+    const timeLabel = timeSlots.includes(pickup.time) ? pickup.time : timeSlots[0];
+
+    // Links back to the cakes keep the chosen branch
+    document.querySelectorAll(".js-home-link").forEach((a) => (a.href = "home.html?branch=" + branchId));
+
+    const keyInfo = (k) => {
+      const [i, s] = String(k).split("-");
+      return { i: Number(i), size: s === "15" ? 15 : 21 };
+    };
+    const unitPrice = ({ i, size }) => (size === 15 ? num(S1_PRICE) : num(cakes[i][1]));
+
+    function render() {
+      const entries = Object.entries(cart).filter(([k]) => cakes[keyInfo(k).i]);
+      const count = entries.reduce((a, [, n]) => a + n, 0);
+      const total = entries.reduce((s, [k, n]) => s + unitPrice(keyInfo(k)) * n, 0);
+
+      $("order-list").innerHTML = entries.map(([k, n]) => {
+        const info = keyInfo(k);
+        const [name, , img] = cakes[info.i];
+        return `
+        <li class="order-item" data-key="${k}">
+          <img class="order-item__photo" src="assets/${img}" alt="${name}" width="120" height="120" />
+          <div class="order-item__info">
+            <h3 class="order-item__name">${name}</h3>
+            <p>Хэмжээ: <b>${info.size} см</b></p>
+            <p><img src="assets/pin.svg" alt="" width="9.75" height="12.981" />Захиалга очиж авах салбар: <b>${branches[branchId][0]} салбар</b></p>
+            <p><img src="assets/calendar.svg" alt="" width="11.375" height="13" />Захиалга очиж авах өдөр: <b>${dateLabel}</b></p>
+            <p><img src="assets/clock.svg" alt="" width="13" height="13" />Захиалга очиж авах цаг: <b>${timeLabel}</b></p>
+            <span class="order-item__unit">${money(unitPrice(info))}₮</span>
+          </div>
+          <div class="order-item__qty qty" role="group" aria-label="Тоо ширхэг">
+            <button class="qty__btn js-minus" type="button" aria-label="Хасах" ${n <= 1 ? "disabled" : ""}>−</button>
+            <span class="qty__value">${n}</span>
+            <button class="qty__btn js-plus" type="button" aria-label="Нэмэх">+</button>
+          </div>
+          <b class="order-item__total">${money(unitPrice(info) * n)}₮</b>
+          <button class="order-item__remove js-remove" type="button" aria-label="${name} устгах">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          </button>
+        </li>`;
+      }).join("");
+
+      $("checkout-empty").hidden = entries.length > 0;
+      $("summary-count").textContent = `Бүтээгдэхүүн (${count})`;
+      $("summary-subtotal").textContent = money(total) + "₮";
+      $("summary-total").textContent = money(total) + "₮";
+      $("checkout-order").disabled = entries.length === 0;
+    }
+
+    $("order-list").addEventListener("click", (e) => {
+      const item = e.target.closest(".order-item");
+      if (!item) return;
+      const k = item.dataset.key;
+      if (e.target.closest(".js-remove")) delete cart[k];
+      else if (e.target.closest(".js-plus")) cart[k] += 1;
+      else if (e.target.closest(".js-minus") && cart[k] > 1) cart[k] -= 1;
+      else return;
+      localStorage.setItem("namu-cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("namu-cart"));
+      render();
+    });
+
+    // Payment / confirmation step is not built yet
+    let toastTimer = 0;
+    function toast(text) {
+      const t = $("toast");
+      t.textContent = text;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (t.hidden = true), 2400);
+    }
+
+    // Who is ordering: name + phone from the customer dialog
+    const customer = () => (window.namuCustomer ? window.namuCustomer.get() : null);
+    function renderCustomer() {
+      const c = customer();
+      $("summary-customer").innerHTML = c
+        ? `<span>Захиалагч</span><b>${c.name} · ${c.phone}</b><em>Засах</em>`
+        : `<span>Захиалагч</span><b>Нэр, утасны дугаараа оруулна уу</b><em>Нэмэх</em>`;
+      $("summary-customer").classList.toggle("is-empty", !c);
+    }
+    $("summary-customer").addEventListener("click", () => window.namuCustomer && window.namuCustomer.open());
+    window.addEventListener("namu-customer", renderCustomer);
+    document.addEventListener("DOMContentLoaded", renderCustomer);
+
+    $("checkout-order").addEventListener("click", () => {
+      if (!customer()) return window.namuCustomer.open();   // details first
+      toast("Төлбөр төлөх алхам удахгүй нэмэгдэнэ");
+    });
+
+    render();
+  </script>
+</body>
+</html>
