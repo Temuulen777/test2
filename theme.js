@@ -6,6 +6,8 @@
   const isOn = () => localStorage.getItem(KEY) !== "off"; // on by default
 
   root.classList.toggle("festive", isOn());
+  // Dark mode (Settings, inside the customer dialog). Off unless turned on.
+  root.classList.toggle("dark", localStorage.getItem("namu-dark") === "on");
 
   document.addEventListener("DOMContentLoaded", () => {
     const snow = createSnow();
@@ -84,7 +86,10 @@
     dialog.setAttribute("aria-labelledby", "customer-title");
     dialog.innerHTML = `
       <form method="dialog" class="customer-form" novalidate>
-        <h2 id="customer-title">Захиалагчийн мэдээлэл</h2>
+        <div class="customer-form__head">
+          <h2 id="customer-title">Захиалагчийн мэдээлэл</h2>
+          <button type="button" class="customer-form__gear" aria-label="Тохиргоо" title="Тохиргоо"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        </div>
         <p class="customer-form__note">Захиалгаа энэ утасны дугаараар хүлээн авна.</p>
         <label>Нэр<input name="name" type="text" autocomplete="name" required placeholder="Таны нэр" /></label>
         <label>Утасны дугаар<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="8 оронтой дугаар" pattern="[0-9]{8}" maxlength="8" /></label>
@@ -94,7 +99,29 @@
           <button type="button" class="customer-form__cancel">Болих</button>
           <button type="submit" class="customer-form__save">Хадгалах</button>
         </div>
-      </form>`;
+      </form>
+
+      <!-- Settings: dark mode + language -->
+      <div class="settings" hidden>
+        <div class="customer-form__head">
+          <button type="button" class="customer-form__gear settings__back" aria-label="Буцах" title="Буцах"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <h2>Тохиргоо</h2>
+        </div>
+        <div class="settings__row">
+          <span>Харанхуй горим</span>
+          <button type="button" class="settings__switch" role="switch" aria-checked="false" aria-label="Харанхуй горим"></button>
+        </div>
+        <div class="settings__row">
+          <span>Хэл</span>
+          <div class="settings__seg" role="radiogroup" aria-label="Хэл">
+            <button type="button" role="radio" data-lang="mn">Монгол</button>
+            <button type="button" role="radio" data-lang="en">English</button>
+          </div>
+        </div>
+        <div class="customer-form__actions">
+          <button type="button" class="customer-form__save settings__close">Хаах</button>
+        </div>
+      </div>`;
     document.body.appendChild(dialog);
 
     const form = dialog.querySelector("form");
@@ -104,7 +131,37 @@
     const syncDot = () => (dot.hidden = !getCustomer());   // small dot once the details are saved
     syncDot();
 
+    // ---- Settings view inside the same dialog ----
+    const settings = dialog.querySelector(".settings");
+    const darkSwitch = settings.querySelector(".settings__switch");
+    const showSettings = (on) => {
+      form.hidden = on;
+      settings.hidden = !on;
+      (on ? darkSwitch : dialog.querySelector(".customer-form__gear")).focus();
+    };
+    const syncSettings = () => {
+      darkSwitch.setAttribute("aria-checked", root.classList.contains("dark"));
+      const lang = window.namuLang ? window.namuLang.get() : "mn";
+      settings.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-checked", b.dataset.lang === lang));
+    };
+    syncSettings();
+    form.querySelector(".customer-form__gear").addEventListener("click", () => showSettings(true));
+    settings.querySelector(".settings__back").addEventListener("click", () => showSettings(false));
+    settings.querySelector(".settings__close").addEventListener("click", () => dialog.close());
+    darkSwitch.addEventListener("click", () => {
+      const on = !root.classList.contains("dark");
+      root.classList.toggle("dark", on);
+      localStorage.setItem("namu-dark", on ? "on" : "off");
+      syncSettings();
+    });
+    settings.querySelector(".settings__seg").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-lang]");
+      if (b && window.namuLang && b.dataset.lang !== window.namuLang.get()) window.namuLang.set(b.dataset.lang);
+    });
+
     const openCustomer = () => {
+      form.hidden = false;
+      settings.hidden = true;
       const c = getCustomer() || {};
       form.name.value = c.name || "";
       form.phone.value = c.phone || "";

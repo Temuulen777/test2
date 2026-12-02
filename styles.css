@@ -2644,3 +2644,144 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
 .locations { padding-top: 24px; padding-bottom: 72px; }
 .locations .title { font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.02em; }
 
+
+/* ---------- Settings (inside the customer dialog) ---------- */
+.customer-form__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.customer-form__head h2 { margin: 0; }
+.settings .customer-form__head { justify-content: flex-start; }
+.customer-form__gear {
+  flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; background: rgba(0, 0, 0, 0.05); color: var(--gray-900); cursor: pointer;
+  transition: background-color 0.2s, transform 0.4s;
+}
+.customer-form__gear:hover { background: rgba(0, 0, 0, 0.1); }
+.customer-form > .customer-form__head .customer-form__gear:hover { transform: rotate(60deg); }
+.settings { display: flex; flex-direction: column; gap: 14px; }
+.settings[hidden] { display: none; }
+.settings__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px;
+  background: rgba(0, 0, 0, 0.04);
+  font-size: 15px; font-weight: 500;
+}
+.settings__switch {
+  position: relative; flex-shrink: 0;
+  width: 46px; height: 28px; border-radius: 9999px;
+  border: 0; background: #d0d4da; cursor: pointer;
+  transition: background-color 0.2s;
+}
+.settings__switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+.settings__switch[aria-checked="true"] { background: #34c759; }
+.settings__switch[aria-checked="true"]::after { transform: translateX(18px); }
+.settings__seg { display: flex; padding: 3px; border-radius: 9999px; background: rgba(0, 0, 0, 0.06); }
+.settings__seg button {
+  border: 0; background: none; cursor: pointer;
+  padding: 6px 14px; border-radius: 9999px;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--gray-400);
+}
+.settings__seg button[aria-checked="true"] { background: #fff; color: #222; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.customer-form[hidden] { display: none; }
+
+/* ======================================================================
+   Dark mode (html.dark) — turned on in Settings
+   ====================================================================== */
+html.dark {
+  --gray-000: #17191d;
+  --gray-100: #2c3037;
+  --gray-400: #9ba4af;
+  --gray-900: #eceff3;
+  color-scheme: dark;
+  background: #111317;
+}
+html.dark.festive {
+  background:
+    radial-gradient(circle at 8% 10%, rgba(255, 190, 90, 0.08) 0, transparent 24%),
+    radial-gradient(circle at 94% 28%, rgba(215, 38, 61, 0.1) 0, transparent 22%),
+    radial-gradient(circle at 12% 78%, rgba(90, 130, 190, 0.14) 0, transparent 26%),
+    linear-gradient(180deg, #11161d 0%, #141a22 45%, #0f141a 100%) fixed;
+}
+html.dark .festive .product, html.dark.festive .product { background: linear-gradient(180deg, #11161d 0%, #141a22 40%, #0f141a 100%); }
+html.dark .product { background: #111317; }
+
+/* Glass surfaces turn into dark glass */
+html.dark .glass-nav, html.dark .product__bar,
+html.dark .pickup, html.dark .pickup__menu,
+html.dark .customer-dialog,
+html.dark .hero__eyebrow, html.dark .hero__btn--glass, html.dark .hero__facts li,
+html.dark .hero__countdown, html.dark .hero__stamp, html.dark .hero__tag,
+html.dark .branch-card, html.dark .theme-toggle,
+html.dark .footer, html.dark.festive .footer,
+html.dark .checkout-bar {
+  background: rgba(30, 34, 41, 0.72);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.dark .hero__card-float { background: rgba(30, 34, 41, 0.7); border-color: rgba(255, 255, 255, 0.1); }
+html.dark .hero__countdown-grid span { background: rgba(255, 255, 255, 0.06); }
+html.dark .glass-nav__links a:hover, html.dark .glass-nav__icon { background: rgba(255, 255, 255, 0.07); }
+html.dark .glass-nav__icon:hover { background: rgba(255, 255, 255, 0.14); }
+html.dark .glass-nav__links a[aria-current="page"], html.dark .glass-nav__icon[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html.dark .glass-nav__dot { border-color: #1e2229; }
+html.dark .pickup:hover, html.dark .pickup[aria-expanded="true"] { background: rgba(40, 45, 54, 0.85); }
+html.dark .pickup__option:hover { background: rgba(255, 255, 255, 0.06); }
+html.dark .pickup__option[aria-selected="true"] { background: rgba(255, 255, 255, 0.12); box-shadow: none; }
+
+/* Cards, panels, fields */
+html.dark .checkout__items, html.dark .summary, html.dark .paylater__card,
+html.dark .chip, html.dark .product__add, html.dark .summary__continue,
+html.dark .customer-form input, html.dark .customer-form__cancel,
+html.dark .summary__customer, html.dark .pickup-card, html.dark .footer__social a {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+html.dark .chip:hover { border-color: rgba(255, 255, 255, 0.3); }
+html.dark .chip[aria-checked="true"] { border-color: var(--gray-900); box-shadow: inset 0 0 0 1px var(--gray-900); }
+html.dark .customer-form input:focus { border-color: var(--gray-900); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
+html.dark .product__photo, html.dark .cake__photo { background: #20242b; }
+html.dark .size-price__col + .size-price__col { border-left-color: var(--gray-100); }
+html.dark .footer__bottom { border-top-color: var(--gray-100); }
+html.dark .footer__logo-mark { background: #fff; border-color: transparent; }
+html.dark .branch-card__num, html.dark .branch-card__map,
+html.dark .customer-form__gear, html.dark .settings__row, html.dark .settings__seg { background: rgba(255, 255, 255, 0.07); }
+html.dark .branch-card__map:hover, html.dark .customer-form__gear:hover { background: rgba(255, 255, 255, 0.14); }
+html.dark .settings__switch:not([aria-checked="true"]) { background: #3a3f47; }
+
+/* Body text that was a fixed grey */
+html.dark .product__desc, html.dark .hero__lead, html.dark .branch-card__desc { color: #b9c1cb; }
+
+/* Dark buttons become light ones (the New Year red stays red) */
+html.dark:not(.festive) .summary__order, html.dark:not(.festive) .customer-form__save,
+html.dark .quick-add, html.dark .hot-badge { background: #eceff3; color: #17191d; }
+html.dark .quick-add:hover { background: #fff; }
+html.dark .settings__seg button[aria-checked="true"] { background: #3a3f47; color: #fff; }
+
+/* Dark line icons and the black logo flip to light */
+html.dark img[src$="pin.svg"], html.dark img[src$="chevron.svg"], html.dark img[src$="chevron-down.svg"],
+html.dark img[src$="calendar.svg"], html.dark img[src$="clock.svg"], html.dark img[src$="slice.svg"],
+html.dark img[src$="close-small.svg"], html.dark img[src$="plus.svg"], html.dark img[src$="minus.svg"],
+html.dark img[src$="minus-active.svg"],
+html.dark .site-logo img, html.dark .logo, html.dark .product__logo, html.dark .product__brand img { filter: invert(1); }
+html.dark:not(.festive) .product__cart img[src$="basket.svg"] { filter: invert(1); }
+html.dark .branch-card__map svg, html.dark .glass-nav svg { color: var(--gray-900); }
+html.dark .customer-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+html.dark .hero__dots button { background: rgba(255, 255, 255, 0.22); }
+html.dark .hero__stamp text { fill: var(--gray-900); }
+.settings { padding: 24px; }
+.settings h2 { margin: 0; font-size: 20px; }
+.settings .customer-form__actions { grid-template-columns: 1fr; }
+.settings .customer-form__actions button { border: 0; }
+/* New Year red buttons keep white text in dark mode */
+html.dark.festive .product__order, html.dark.festive .sheet__order, html.dark.festive .summary__order,
+html.dark.festive .customer-form__save, html.dark.festive .product__cart, html.dark.festive .glass-nav__badge,
+html.dark.festive .time-field__icon { color: #fff; }
