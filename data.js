@@ -29,6 +29,19 @@ const cakes = [
 
 const S1_PRICE = "89,800₮";   // 15см price, same for every cake
 
+// Sizes each cake comes in (by index in cakes). Not listed = both 15 and 21 см.
+const sizeOnly = {
+  1: [21],   // Oreo Cheese Cake — 21 см only
+  3: [21],   // Rich Cheese Cake — 21 см only
+  4: [15],   // Matilda Cake — 15 см only
+  7: [21],   // Gangnam Passion Cake — 21 см only
+};
+const sizesOf = (i) => sizeOnly[i] || [15, 21];
+const hasSize = (i, size) => sizesOf(i).includes(size);
+const defaultSize = (i) => Math.max(...sizesOf(i));            // 21 см when there is one
+const priceOf = (i, size) => (size === 15 ? S1_PRICE : cakes[i][1]);
+const slicesOf = (size) => (size === 15 ? 5 : 10);
+
 // Pick-up: only Dec 30 and 31, in one of three time slots
 const pickupDates = [["12/30", "12-р сарын 30"], ["12/31", "12-р сарын 31"]];
 const timeSlots = ["09:00-12:00", "12:00-15:00", "15:00-17:00"];

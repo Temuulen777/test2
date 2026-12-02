@@ -6,21 +6,97 @@
   <title>Coffee Namu — Салбар сонгох</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
   <script src="theme.js"></script>
 </head>
 <body>
+  <!-- ---------- Hero: New Year cake pre-order ---------- -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <div class="hero__glow hero__glow--a" aria-hidden="true"></div>
+    <div class="hero__glow hero__glow--b" aria-hidden="true"></div>
+    <div class="hero__glow hero__glow--c" aria-hidden="true"></div>
+
+    <div class="hero__inner">
+      <div class="hero__text">
+        <span class="hero__eyebrow" style="--d: 0.05s">
+          <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+          Шинэ жилийн урьдчилсан захиалга эхэллээ
+        </span>
+
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__line" style="--d: 0.15s"><span>Баярын ширээгээ</span></span>
+          <span class="hero__line" style="--d: 0.27s"><span><em class="hero__accent">амтат бялуугаар</em></span></span>
+          <span class="hero__line" style="--d: 0.39s"><span>чимээрэй</span></span>
+        </h1>
+
+        <p class="hero__lead" style="--d: 0.5s">
+          Coffee Namu-гийн 9 төрлийн баярын бялууг урьдчилан захиалаад
+          <b>12-р сарын 30, 31</b>-нд өөрт ойр салбараасаа очиж аваарай.
+        </p>
+
+        <div class="hero__cta" style="--d: 0.6s">
+          <a class="hero__btn hero__btn--primary" href="#branches">
+            Салбараа сонгох
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </a>
+          <a class="hero__btn hero__btn--glass js-hero-cakes" href="home.html">Бялуунуудыг үзэх</a>
+        </div>
+
+        <ul class="hero__facts" style="--d: 0.7s">
+          <li><img src="assets/calendar.svg" alt="" width="11.375" height="13" />12/30 · 12/31</li>
+          <li><img src="assets/clock.svg" alt="" width="13" height="13" />09:00 – 17:00</li>
+          <li><img src="assets/pin.svg" alt="" width="9.75" height="12.981" />8 салбар</li>
+        </ul>
+
+        <!-- Time left until pick-up starts -->
+        <div class="hero__countdown" style="--d: 0.8s" aria-live="off">
+          <span class="hero__countdown-label" id="countdown-label">Бялуугаа авах хүртэл</span>
+          <div class="hero__countdown-grid" id="countdown">
+            <span><b data-unit="d">00</b>өдөр</span>
+            <span><b data-unit="h">00</b>цаг</span>
+            <span><b data-unit="m">00</b>минут</span>
+            <span><b data-unit="s">00</b>секунд</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cake photos fanned out in 3D; they take turns in the middle -->
+      <div class="hero__stage" id="hero-stage">
+        <div class="hero__deck" id="hero-deck"></div>
+
+        <!-- Turning "pre-order" stamp -->
+        <div class="hero__stamp" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="120" height="120">
+            <defs><path id="stamp-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
+            <text><textPath href="#stamp-circle">PRE-ORDER · 12.30 — 12.31 · PRE-ORDER · 12.30 — 12.31 ·</textPath></text>
+          </svg>
+          <img src="assets/favicon.png" alt="" width="40" height="40" />
+        </div>
+
+        <!-- Name and price of the cake in the middle -->
+        <a class="hero__tag" id="hero-tag" href="home.html">
+          <span class="hero__tag-name" id="hero-tag-name"></span>
+          <span class="hero__tag-price" id="hero-tag-price"></span>
+        </a>
+
+        <div class="hero__dots" id="hero-dots" role="tablist" aria-label="Бялуу сонгох"></div>
+      </div>
+    </div>
+
+    <a class="hero__scroll" href="#branches" aria-label="Доош гүйлгэх"><span></span></a>
+  </section>
+
   <main class="page">
     <header class="header">
       <img class="logo" src="assets/namu-logo.png" alt="coffee namu" width="69" height="40" />
     </header>
 
-    <h1 class="title">Очиж авах<br />САЛБАР-аа сонгох</h1>
+    <h2 class="title">Очиж авах<br />САЛБАР-аа сонгох</h2>
 
-    <ul class="branches">
+    <ul class="branches" id="branches">
       <li>
         <a class="branch" href="home.html?branch=1">
           <img class="branch__photo" src="assets/branch-1.jpg" alt="IC Tower" width="100" height="80" />
@@ -78,5 +154,103 @@
       </li>
     </ul>
   </main>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const branch = localStorage.getItem("namu-branch") || "1";
+      const shop = "home.html?branch=" + branch;
+      document.querySelectorAll(".js-hero-cakes").forEach((a) => (a.href = shop));
+
+      // ---- 3D deck of cake photos ----
+      const order = [0, 6, 2, 1, 4, 8, 3, 5, 7];         // which cakes, in which order
+      const deck = document.getElementById("hero-deck");
+      const dots = document.getElementById("hero-dots");
+      deck.innerHTML = order.map((i, k) => `
+        <a class="hero__card" href="${shop}#cake-${i + 1}" data-k="${k}" aria-label="${cakes[i][0]}" tabindex="-1">
+          <span class="hero__card-float"><img src="assets/${cakes[i][2]}" alt="" width="225" height="344" ${k > 2 ? 'loading="lazy"' : ""} /></span>
+        </a>`).join("");
+      dots.innerHTML = order.map((i, k) =>
+        `<button type="button" role="tab" aria-label="${cakes[i][0]}" data-k="${k}"></button>`).join("");
+
+      const cards = [...deck.children];
+      const n = cards.length;
+      let active = 0, timer = 0;
+
+      function show(next) {
+        active = (next + n) % n;
+        cards.forEach((card, k) => {
+          const off = (k - active + n) % n;
+          // middle, right, left, back-right, back-left, everything else hidden
+          const pos = off === 0 ? "0" : off === 1 ? "1" : off === n - 1 ? "-1" : off === 2 ? "2" : off === n - 2 ? "-2" : "far";
+          card.dataset.pos = pos;
+          card.tabIndex = pos === "0" ? 0 : -1;
+        });
+        [...dots.children].forEach((d, k) => d.setAttribute("aria-selected", k === active));
+        const i = order[active];
+        const tag = document.getElementById("hero-tag");
+        tag.classList.remove("is-in"); void tag.offsetWidth; tag.classList.add("is-in");
+        tag.href = `${shop}#cake-${i + 1}`;
+        document.getElementById("hero-tag-name").textContent = cakes[i][0];
+        document.getElementById("hero-tag-price").innerHTML = sizesOf(i)
+          .map((size) => `<span>${size}см <b>${priceOf(i, size)}</b></span>`).join("");
+      }
+
+      const play = () => { if (!reduce) { clearInterval(timer); timer = setInterval(() => show(active + 1), 3200); } };
+      dots.addEventListener("click", (e) => { const d = e.target.closest("button"); if (d) { show(Number(d.dataset.k)); play(); } });
+      // A side card brings itself to the middle instead of opening
+      deck.addEventListener("click", (e) => {
+        const card = e.target.closest(".hero__card");
+        if (card && card.dataset.pos !== "0") { e.preventDefault(); show(Number(card.dataset.k)); play(); }
+      });
+      const stage = document.getElementById("hero-stage");
+      stage.addEventListener("mouseenter", () => clearInterval(timer));
+      stage.addEventListener("mouseleave", play);
+      show(0);
+      play();
+
+      // ---- Tilt toward the cursor ----
+      const hero = document.getElementById("hero");
+      if (!reduce && matchMedia("(hover: hover)").matches) {
+        hero.addEventListener("pointermove", (e) => {
+          const r = hero.getBoundingClientRect();
+          hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          hero.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        });
+        hero.addEventListener("pointerleave", () => { hero.style.setProperty("--mx", 0); hero.style.setProperty("--my", 0); });
+      }
+
+      // ---- Countdown to pick-up (Dec 30, 09:00) ----
+      const year = new Date().getFullYear();
+      const start = new Date(year, 11, 30, 9, 0, 0);
+      const end = new Date(year, 11, 31, 17, 0, 0);
+      const box = document.getElementById("countdown");
+      const pad = (v) => String(v).padStart(2, "0");
+      function tick() {
+        const now = new Date();
+        if (now >= end) {
+          document.getElementById("countdown-label").textContent = "Энэ жилийн захиалга дууслаа. Баярлалаа!";
+          box.hidden = true;
+          return clearInterval(clock);
+        }
+        if (now >= start) {
+          document.getElementById("countdown-label").textContent = "Бялуугаа авах өдөр боллоо — 17:00 хүртэл";
+          box.hidden = true;
+          return;
+        }
+        let t = Math.floor((start - now) / 1000);
+        const d = Math.floor(t / 86400); t %= 86400;
+        const h = Math.floor(t / 3600); t %= 3600;
+        const m = Math.floor(t / 60), sec = t % 60;
+        box.querySelector('[data-unit="d"]').textContent = pad(d);
+        box.querySelector('[data-unit="h"]').textContent = pad(h);
+        box.querySelector('[data-unit="m"]').textContent = pad(m);
+        box.querySelector('[data-unit="s"]').textContent = pad(sec);
+      }
+      const clock = setInterval(tick, 1000);
+      tick();
+    })();
+  </script>
 </body>
 </html>

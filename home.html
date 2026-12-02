@@ -78,10 +78,7 @@
         <div class="product__options">
           <div class="chip-group">
             <span class="chip-group__label">Хэмжээ</span>
-            <div class="chips js-size-chips" role="radiogroup" aria-label="Хэмжээ">
-              <button class="chip" type="button" role="radio" aria-checked="false" data-value="15">15 см</button>
-              <button class="chip" type="button" role="radio" aria-checked="true" data-value="21">21 см</button>
-            </div>
+            <div class="chips js-size-chips" role="radiogroup" aria-label="Хэмжээ"></div>
           </div>
           <div class="chip-group">
             <span class="chip-group__label"><img src="assets/calendar.svg" alt="" width="11.375" height="13" />Захиалга очиж авах өдөр</span>
@@ -116,7 +113,7 @@
             </div>
 
             <h3>Бялууны хэмжээний сонголт:</h3>
-            <p>15 см (5 зүсэм) — 89,800₮<br />21 см (10 зүсэм)</p>
+            <p id="product-sizes-info"></p>
 
             <p>Урьдчилсан захиалгын үед гарч болох эрсдэлээс сэргийлэн доорх бяцхан санамжийг хүргэж байна. Үйлчлүүлэгч та бүхэн доорх мэдээлэлтэй сайтар танилцаж, өөрийн захиалгаа хийнэ үү. Баярлалаа.</p>
 
@@ -254,7 +251,7 @@
     };
     const keyPrice = (k) => {
       const { i, size } = keyInfo(k);
-      return size === 15 ? Number(S1_PRICE.replace(/\D/g, "")) : price(i);
+      return Number(priceOf(i, size).replace(/\D/g, ""));
     };
     // Both sizes: 21см (10 slices) and 15см (5 slices)
     const slices = (n) => `<span class="cake__slices"><img src="assets/slice.svg" alt="" width="13" height="11.375" />${n}</span>`;
@@ -266,11 +263,10 @@
               Эрэлттэй
             </span>`;
 
-    // "15 см / 89,800₮ | 21 см / 139,800₮" under a cake name
-    const sizePrices = (priceText) => `
-      <span class="size-price">
-        <span class="size-price__col"><span class="size-price__size">15см<span>·</span>${slices(5)}</span><b>${S1_PRICE}</b></span>
-        <span class="size-price__col"><span class="size-price__size">21см<span>·</span>${slices(10)}</span><b>${priceText}</b></span>
+    // "15 см / 89,800₮ | 21 см / 139,800₮" under a cake name — only the sizes this cake has
+    const sizePrices = (i) => `
+      <span class="size-price">${sizesOf(i).map((size) => `
+        <span class="size-price__col"><span class="size-price__size">${size}см<span>·</span>${slices(slicesOf(size))}</span><b>${priceOf(i, size)}</b></span>`).join("")}
       </span>`;
 
     // ---- Small message at the bottom ("added to cart" etc.) ----
@@ -390,7 +386,7 @@
           </span>
           <span class="cake__text">
             <span class="cake__name">${name}</span>
-            ${sizePrices(priceText)}
+            ${sizePrices(i)}
           </span>
         </a>
       </div>`;
@@ -411,7 +407,7 @@
     function setSize(size) {
       productSize = size;
       $$(".js-size-chips .chip").forEach((c) => c.setAttribute("aria-checked", Number(c.dataset.value) === size));
-      $("product-price").textContent = size === 15 ? S1_PRICE : cakes[productIndex][1];
+      $("product-price").textContent = priceOf(productIndex, size);
     }
 
     function renderQty() {
@@ -437,7 +433,12 @@
       document.title = `${name} — Coffee Namu`;
       qty = 1;
       renderQty();
-      setSize(21);
+      // Size chips: only the sizes this cake comes in
+      $$(".js-size-chips").forEach((el) => (el.innerHTML = sizesOf(i)
+        .map((size) => `<button class="chip" type="button" role="radio" aria-checked="false" data-value="${size}">${size} см</button>`).join("")));
+      $("product-sizes-info").innerHTML = sizesOf(i)
+        .map((size) => `${size} см (${slicesOf(size)} зүсэм) — ${priceOf(i, size)}`).join("<br />");
+      setSize(defaultSize(i));
       if (product.hidden) scrollBefore = window.scrollY;
       product.hidden = false;
       document.body.classList.add("product-open");
@@ -482,7 +483,7 @@
             ${quickAdd(i)}
           </span>
           <span class="similar__name">${cakes[i][0]}</span>
-          ${sizePrices(cakes[i][1])}
+          ${sizePrices(i)}
         </a>`).join("");
     }
 
@@ -493,9 +494,11 @@
       e.preventDefault();
       e.stopPropagation();
       const i = Number(btn.dataset.add);
-      cart[i] = (cart[i] || 0) + 1;
+      const size = defaultSize(i);
+      const k = cartKey(i, size);
+      cart[k] = (cart[k] || 0) + 1;
       saveCart();
-      toast(`${cakes[i][0]} · 1ш сагсанд нэмэгдлээ`);
+      toast(`${cakes[i][0]} ${size} см · 1ш сагсанд нэмэгдлээ`);
     }, true);
 
     $("qty-minus").addEventListener("click", () => { if (qty > 1) { qty--; renderQty(); } });
@@ -541,7 +544,9 @@
     }
 
     function renderCart() {
-      const entries = Object.entries(cart).filter(([k]) => cakes[keyInfo(k).i]);
+      Object.keys(cart).forEach((k) => { const { i, size } = keyInfo(k); if (!cakes[i] || !hasSize(i, size)) delete cart[k]; });
+      localStorage.setItem("namu-cart", JSON.stringify(cart));
+      const entries = Object.entries(cart);
       const count = entries.reduce((a, [, n]) => a + n, 0);
       const total = entries.reduce((s, [k, n]) => s + keyPrice(k) * n, 0);
       const nameOf = (k) => cakes[keyInfo(k).i][0];

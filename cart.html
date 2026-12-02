@@ -63,10 +63,13 @@
       const [i, s] = String(k).split("-");
       return { i: Number(i), size: s === "15" ? 15 : 21 };
     };
-    const unitPrice = ({ i, size }) => (size === 15 ? num(S1_PRICE) : num(cakes[i][1]));
+    const unitPrice = ({ i, size }) => num(priceOf(i, size));
 
     function render() {
-      const entries = Object.entries(cart).filter(([k]) => cakes[keyInfo(k).i]);
+      // Only sizes the cake really comes in
+      Object.keys(cart).forEach((k) => { const { i, size } = keyInfo(k); if (!cakes[i] || !hasSize(i, size)) delete cart[k]; });
+      localStorage.setItem("namu-cart", JSON.stringify(cart));
+      const entries = Object.entries(cart);
       const count = entries.reduce((a, [, n]) => a + n, 0);
       const total = entries.reduce((s, [k, n]) => s + unitPrice(keyInfo(k)) * n, 0);
 
