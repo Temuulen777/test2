@@ -7,10 +7,18 @@ const branches = {
   3: ["Gerlug vista", "58/7", "Хан-Уул Имартын хажууд"],
   4: ["Altan Joloo Tower", "1 давхарт", "Циркийн хойно"],
   5: ["Tara Center", "2 давхарт", "Рапит хотхоны зүүн талд"],
-  6: ["Хуримын ордон", "", ""],
-  7: ["Śila Centre", "", ""],
+  6: ["Хуримын ордон", "", "Хуримын ордон"],
+  7: ["Sila Center", "", "Sila Center"],
   8: ["Silk Bazaar", "", ""],
 };
+// Exact Google Maps link per branch (share link from Google Maps). Missing = map search by name.
+const branchMaps = {
+  6: "https://maps.app.goo.gl/U7fZfX9SxWM3pXbH8",   // Хуримын ордон
+  // 8: Silk Bazaar — not on Google Maps yet; add its link here when it is
+};
+const branchMapUrl = (id) => branchMaps[id] ||
+  "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Coffee Namu " + branches[id][0] + " Ulaanbaatar");
+
 // Display order (same as the shop's product page)
 const branchOrder = ["1", "2", "6", "4", "7", "8", "5", "3"];
 

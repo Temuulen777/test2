@@ -2594,3 +2594,53 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
   .hero__line > span { transform: none; }
   .hero__deck { transform: none; }
 }
+
+/* ---------- Branch cards (locations page): name, address, map ---------- */
+.page--wide { max-width: 1120px; padding-left: 0; padding-right: 0; }
+.branches-lead { margin: -12px 0 0; padding: 0 16px; text-align: center; color: var(--gray-400); font-size: 15px; }
+.branches--grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  max-width: 440px;
+}
+@media (min-width: 640px) { .branches--grid { grid-template-columns: repeat(2, 1fr); max-width: 760px; } }
+@media (min-width: 980px) { .branches--grid { grid-template-columns: repeat(3, 1fr); max-width: 1120px; padding: 0 24px; } }
+
+.branch-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  border-radius: 16px;
+  cursor: default;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.2s, box-shadow 0.3s, transform 0.3s;
+}
+.branch-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(20, 30, 45, 0.12); }
+.branch-card__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 20px 20px; flex: 1; }
+.branch-card__num {
+  padding: 4px 10px; border-radius: 9999px;
+  font-size: 12px; font-weight: 600; color: var(--gray-400);
+  background: rgba(0, 0, 0, 0.05);
+}
+.branch-card__name { margin: 4px 0 0; font-size: 18px; font-weight: 700; }
+.branch-card__name span { font-weight: 400; color: var(--gray-400); font-size: 15px; }
+.branch-card__desc { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 15px; color: #4a4a4a; }
+.branch-card__actions { display: flex; margin-top: auto; padding-top: 12px; }
+.branch-card__map {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 18px; border-radius: 9999px;
+  font-size: 14px; font-weight: 600; text-decoration: none;
+  color: var(--gray-900); background: rgba(0, 0, 0, 0.05);
+  transition: background-color 0.2s, transform 0.2s;
+}
+.branch-card__map:hover { background: rgba(0, 0, 0, 0.1); }
+.branch-card__map:active { transform: scale(0.97); }
+
+/* ---------- Locations page ---------- */
+.locations { padding-top: 24px; padding-bottom: 72px; }
+.locations .title { font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.02em; }
+

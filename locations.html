@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coffee Namu — Байршил</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <main class="page page--wide locations">
+    <h1 class="title">Салбарын байршил</h1>
+    <p class="branches-lead">Бялуугаа 8 салбарын аль нэгнээс нь очиж аваарай</p>
+    <ul class="branches branches--grid" id="branches"></ul>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    // ---- Branch cards: name, address, map link ----
+    (function () {
+      const pin = '<img src="assets/pin.svg" alt="" width="9.75" height="12.981" />';
+      const mapIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>';
+      document.getElementById("branches").innerHTML = branchOrder.map((id) => {
+        const [name, floor, desc] = branches[id];
+        return `
+        <li class="branch branch-card">
+          <div class="branch-card__body">
+            <span class="branch-card__num">Салбар-${id}</span>
+            <h3 class="branch-card__name">${name}${floor ? ` <span>${floor}</span>` : ""}</h3>
+            <p class="branch-card__desc">${pin}${desc || "Хаягийн мэдээлэл удахгүй"}</p>
+            <div class="branch-card__actions">
+              <a class="branch-card__map" href="${branchMapUrl(id)}" target="_blank" rel="noopener">${mapIcon}Газрын зураг</a>
+            </div>
+          </div>
+        </li>`;
+      }).join("");
+    })();
+  </script>
+</body>
+</html>

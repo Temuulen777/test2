@@ -40,7 +40,7 @@
     logo.className = "site-logo";
     logo.href = "home.html" + q;
     logo.setAttribute("aria-label", "Coffee Namu — нүүр");
-    logo.innerHTML = '<img src="assets/namu-logo.png" alt="coffee namu" width="58" height="34" />';
+    logo.innerHTML = '<img src="assets/namu-logo.png" alt="coffee namu" width="67" height="39" />';
     document.body.prepend(logo);
     document.body.appendChild(btn);
 
@@ -50,8 +50,9 @@
     nav.setAttribute("aria-label", "Үндсэн цэс");
     nav.innerHTML = `
       <div class="glass-nav__links">
-        <a href="index.html" ${page === "index.html" ? 'aria-current="page"' : ""}>Салбар</a>
+        <a href="index.html" ${page === "index.html" || page === "" ? 'aria-current="page"' : ""}>Нүүр</a>
         <a href="home.html${q}" ${page === "home.html" ? 'aria-current="page"' : ""}>Бялуу</a>
+        <a href="locations.html" ${page === "locations.html" ? 'aria-current="page"' : ""}>Байршил</a>
       </div>
       <div class="glass-nav__end">
         <a class="glass-nav__icon" href="cart.html${q}" aria-label="Сагс" title="Сагс" ${page === "cart.html" ? 'aria-current="page"' : ""}>
@@ -163,7 +164,7 @@
         <nav class="footer__col" aria-label="Туслах цэс">
           <h2>Туслах цэс</h2>
           <a href="${home}">Бялуунууд</a>
-          <a href="index.html">Салбар сонгох</a>
+          <a href="locations.html">Салбарын байршил</a>
           <a href="cart.html${branch ? "?branch=" + branch : ""}">Сагс</a>
         </nav>
         <div class="footer__col">

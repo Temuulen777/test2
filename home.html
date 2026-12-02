@@ -147,7 +147,7 @@
               Салбар 4: СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт<br />
               Салбар 5: ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт<br />
               Салбар 6: СБД, 1-р хороо, Хуримын ордны зүүн хаалга<br />
-              Салбар 7: ХУД, 19-р хороо, Sila Centre, 2 давхарт<br />
+              Салбар 7: ХУД, 19-р хороо, Sila Center, 2 давхарт<br />
               Салбар 8: ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар
             </p>
 
@@ -175,12 +175,6 @@
       <div class="similar__grid" id="similar-grid"></div>
     </section>
   </section>
-
-  <!-- Small cart icon, bottom-right -->
-  <button class="cart-button" id="cart-button" type="button" aria-label="Сагс">
-    <img src="assets/basket.svg" alt="" width="14" height="16" />
-    <span class="cart-button__badge" id="cart-badge" hidden>0</span>
-  </button>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -534,7 +528,6 @@
 
     // ---- Cart ----
     const cart = JSON.parse(localStorage.getItem("namu-cart") || "{}");
-    const cartBtn = $("cart-button");
     const sheet = $("cart-sheet");
 
     function saveCart() {
@@ -551,7 +544,7 @@
       const total = entries.reduce((s, [k, n]) => s + keyPrice(k) * n, 0);
       const nameOf = (k) => cakes[keyInfo(k).i][0];
 
-      [$("cart-badge"), ...$$(".js-cart-badge")].forEach((badge) => {
+      $$(".js-cart-badge").forEach((badge) => {
         badge.textContent = count;
         badge.hidden = count === 0;
       });
@@ -599,7 +592,6 @@
       document.body.classList.remove("sheet-open");
     }
 
-    cartBtn.addEventListener("click", openSheet);
     $("order-button").addEventListener("click", goCheckout);
     $("product-cart").addEventListener("click", openSheet);
     sheet.addEventListener("click", (e) => {
