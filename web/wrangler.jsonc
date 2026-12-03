@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coffee-namu",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "coffee-namu" }],
+  "images": { "binding": "IMAGES" },
+  // Admin sign-in codes. nomadd.space must be onboarded in Email Service → Email Sending.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["noreply@nomadd.space"] }],
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "nomadd.space", "custom_domain": true },
+    { "pattern": "www.nomadd.space", "custom_domain": true },
+    { "pattern": "admin.nomadd.space", "custom_domain": true }
+  ],
+  // Not secret. Secrets go in with `npx wrangler secret put NAME`:
+  // BYL_TOKEN, BYL_WEBHOOK_SECRET, SUPABASE_SERVICE_ROLE_KEY
+  "vars": {
+    "SITE_URL": "https://nomadd.space",
+    "BYL_PROJECT_ID": "1155",
+    // "1" while the BYL project is in Test mode (payments capped at 100₮). DELETE when switching to Live.
+    "BYL_TEST_MODE": "1",
+    "SUPABASE_URL": "https://xlfxrsttnatzxvimwzih.supabase.co"
+  }
+}

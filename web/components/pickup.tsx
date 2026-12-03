@@ -1,0 +1,90 @@
+"use client";
+// Where and when the cake is picked up: branch dropdown (cake list) and chip rows (product page, cart sheet).
+import { useEffect, useRef, useState } from "react";
+import { branchOrder, branches, pickupDates, timeSlots } from "@/lib/catalog";
+import { useBranch, usePickup } from "@/lib/store";
+import { useLang } from "./lang";
+import { Chips } from "./cake-bits";
+import { Calendar, Clock, Pin } from "./icons";
+
+/** Header dropdown "Очиж авах: IC Tower 2 давхарт ▾" */
+export function BranchPicker() {
+  const { t } = useLang();
+  const { id, branch, setBranch } = useBranch();
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+
+  // A link like /cakes?branch=3 picks that branch
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(location.search).get("branch");
+    if (fromUrl) setBranch(fromUrl);
+  }, [setBranch]);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
+    document.addEventListener("click", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("click", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+
+  return (
+    <div className="pickup-wrap" ref={wrap}>
+      <button ref={btn} className="pickup" type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="pickup__label">{t("Очиж авах")}</span>
+        <span className="pickup__branch">
+          <Pin />
+          <span className="pickup__name"><b>{t(branch.name)}</b><span>{t(branch.floor)}</span></span>
+          <img className="pickup__chevron" src="/assets/chevron.svg" alt="" width={6.33363} height={11.7649} />
+        </span>
+      </button>
+      <ul className="pickup__menu" role="listbox" hidden={!open}>
+        {branchOrder.map((bid) => {
+          const b = branches[bid];
+          return (
+            <li key={bid}>
+              <button className="pickup__option" type="button" role="option" aria-selected={bid === id}
+                onClick={() => { setBranch(bid); setOpen(false); btn.current?.focus(); }}>
+                <span className="pickup__option-name"><Pin /><b>{t(b.name)}</b>{b.floor && <span>{t(b.floor)}</span>}</span>
+                {b.desc && <span className="pickup__option-desc">{t(b.desc)}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export function BranchChips() {
+  const { t } = useLang();
+  const { id, setBranch } = useBranch();
+  return (
+    <div className="chip-group">
+      <span className="chip-group__label"><Pin />{t("Захиалга очиж авах салбар")}</span>
+      <Chips label={t("Салбар")} value={id} onPick={setBranch}
+        options={branchOrder.map((b) => ({ value: b, label: t(`${branches[b].name} салбар`) }))} />
+    </div>
+  );
+}
+
+export function DateTimeChips() {
+  const { t } = useLang();
+  const { date, time, setPickup } = usePickup();
+  return (
+    <>
+      <div className="chip-group">
+        <span className="chip-group__label"><Calendar />{t("Захиалга очиж авах өдөр")}</span>
+        <Chips label={t("Өдөр")} value={date} onPick={(v) => setPickup({ date: v })}
+          options={pickupDates.map((d) => ({ value: d.value, label: t(d.label) }))} />
+      </div>
+      <div className="chip-group">
+        <span className="chip-group__label"><Clock />{t("Захиалга очиж авах цаг")}</span>
+        <Chips label={t("Цаг")} value={time} onPick={(v) => setPickup({ time: v })}
+          options={timeSlots.map((s) => ({ value: s, label: s }))} />
+      </div>
+    </>
+  );
+}

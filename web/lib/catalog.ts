@@ -1,0 +1,73 @@
+// Shop data: sizes, prices, branches, pick-up days.
+// The cakes themselves live in Supabase (public.cakes) and are edited at /admin. The server loads them
+// (lib/server/cakes.ts), and pages get them through <CatalogProvider> (components/catalog.tsx).
+
+export type Size = 15 | 21;
+
+export type Cake = {
+  id: number;           // never changes: cart keys use it
+  slug: string;
+  name: string;
+  sizes: Size[];        // sizes this cake comes in
+  price15: number | null; // ₮, 15 см
+  price21: number | null; // ₮, 21 см
+  photo: string;        // file in /public/assets, or a full URL (uploaded at /admin)
+  code?: string;        // product code from the shop
+  feature?: string;     // "Онцлог, шинж чанар" in Mongolian
+  featureEn?: string;   // the same in English
+};
+
+export const cakeBySlug = (cakes: Cake[], slug: string) => cakes.find((c) => c.slug === slug);
+export const hasSize = (cake: Cake, size: number): size is Size => cake.sizes.includes(size as Size);
+export const defaultSize = (cake: Cake): Size => (Math.max(...cake.sizes) as Size);
+export const priceOf = (cake: Cake, size: Size) => (size === 15 ? cake.price15 : cake.price21) ?? 0;
+export const slicesOf = (size: Size) => (size === 15 ? 5 : 10);
+export const photoUrl = (cake: Cake) => (/^https:\/\//.test(cake.photo) ? cake.photo : "/assets/" + cake.photo);
+export const money = (n: number) => n.toLocaleString("en-US");
+export const tugrik = (n: number) => money(n) + "₮";
+
+// ---- Branches ----
+export type Branch = { id: string; name: string; floor: string; desc: string; address: string; map?: string };
+
+export const branches: Record<string, Branch> = {
+  1: { id: "1", name: "IC Tower", floor: "2 давхарт", desc: "Буянгийн зам дагуу", address: "СБД, 1-р хороо, IC Tower, 2 давхарт" },
+  2: { id: "2", name: "Central Tower", floor: "2 давхарт", desc: "Талбайн хажууд", address: "СБД, 8-р хороо, Central Tower, 2 давхарт" },
+  3: { id: "3", name: "Gerlug vista", floor: "58/7", desc: "Хан-Уул Имартын хажууд", address: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр" },
+  4: { id: "4", name: "Altan Joloo Tower", floor: "1 давхарт", desc: "Циркийн хойно", address: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт" },
+  5: { id: "5", name: "Tara Center", floor: "2 давхарт", desc: "Рапит хотхоны зүүн талд", address: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт" },
+  6: { id: "6", name: "Хуримын ордон", floor: "", desc: "Хуримын ордон", address: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", map: "https://maps.app.goo.gl/U7fZfX9SxWM3pXbH8" },
+  7: { id: "7", name: "Sila Center", floor: "", desc: "Sila Center", address: "ХУД, 19-р хороо, Sila Center, 2 давхарт" },
+  8: { id: "8", name: "Silk Bazaar", floor: "", desc: "", address: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар" },
+};
+
+// Display order (same as the shop's product page)
+export const branchOrder = ["1", "2", "6", "4", "7", "8", "5", "3"];
+export const isBranch = (id: unknown): id is string => typeof id === "string" && id in branches;
+
+// Google Maps: exact share link when the shop gave one, otherwise a search by name
+export const branchMapUrl = (b: Branch) =>
+  b.map || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Coffee Namu " + b.name + " Ulaanbaatar");
+
+// ---- Pick-up: only Dec 30 and 31, in one of three time slots ----
+export const pickupDates = [
+  { value: "12/30", label: "12-р сарын 30" },
+  { value: "12/31", label: "12-р сарын 31" },
+] as const;
+export const timeSlots = ["09:00-12:00", "12:00-15:00", "15:00-17:00"] as const;
+export type PickupDate = (typeof pickupDates)[number]["value"];
+export type TimeSlot = (typeof timeSlots)[number];
+export const isPickupDate = (v: unknown): v is PickupDate => pickupDates.some((d) => d.value === v);
+export const isTimeSlot = (v: unknown): v is TimeSlot => (timeSlots as readonly string[]).includes(v as string);
+
+// ---- Cart keys (kept from the first site): "3" = cake 3 in 21 см, "3-15" = cake 3 in 15 см ----
+export const cartKey = (id: number, size: Size) => (size === 15 ? `${id}-15` : String(id));
+export const keyInfo = (k: string) => {
+  const [i, s] = k.split("-");
+  return { index: Number(i), size: (s === "15" ? 15 : 21) as Size };
+};
+/** The cake and size behind a cart key, or null if the key is stale (cake gone or hidden / size not sold). */
+export const resolveKey = (cakes: Cake[], k: string) => {
+  const { index, size } = keyInfo(k);
+  const cake = cakes.find((c) => c.id === index);
+  return cake && hasSize(cake, size) && priceOf(cake, size) > 0 ? { cake, size } : null;
+};
