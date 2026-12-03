@@ -60,7 +60,60 @@ export function Hero() {
     return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
   }, []);
 
-  const pick = (k: number) => { setActive(k); setTick((x) => x + 1); };
+  const pick = (k: number) => { setActive(((k % n) + n) % n); setTick((x) => x + 1); };
+  const step = (by: number) => pick(active + by);
+
+  // Drag (finger or mouse) to turn the deck: the deck follows the pointer, every ~70px moves one cake
+  const deck = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; moved: boolean; done: number } | null>(null);
+  const STEP = 70;
+  const setDrag = (px: number) => deck.current?.style.setProperty("--drag", String(px));
+  const onDown = (e: React.PointerEvent) => {
+    if (n < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, done: 0 };
+    setPaused(true);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const g = drag.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    if (!g.moved) {
+      if (Math.abs(dx) < 6) return;
+      if (Math.abs(e.clientY - g.y) > Math.abs(dx)) { drag.current = null; setPaused(false); return; } // a page scroll
+      g.moved = true;
+      deck.current?.setPointerCapture(e.pointerId);
+      deck.current?.classList.add("is-dragging");
+    }
+    const steps = Math.trunc(dx / STEP);
+    if (steps !== g.done) { setActive((a) => (((a - (steps - g.done)) % n) + n) % n); g.done = steps; }
+    setDrag(dx - steps * STEP);
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const g = drag.current;
+    if (!g || g.id !== e.pointerId) return;
+    drag.current = null;
+    deck.current?.classList.remove("is-dragging");
+    const rest = e.clientX - g.x - g.done * STEP;
+    if (g.moved && Math.abs(rest) > STEP / 2) setActive((a) => (((a - Math.sign(rest)) % n) + n) % n); // finish a half-made turn
+    setDrag(0);
+    setTick((x) => x + 1);
+    if (e.pointerType !== "mouse") setPaused(false);
+    if (g.moved) { // the click that ends a drag must not open a cake
+      const stop = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
+      window.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 0);
+    }
+  };
+
+  // Two-finger sideways swipe on a trackpad
+  const wheelAt = useRef(0);
+  const onWheel = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaX) < 25 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    const now = Date.now();
+    if (now - wheelAt.current < 450) return;
+    wheelAt.current = now;
+    step(e.deltaX > 0 ? 1 : -1);
+  };
   const d = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
 
   return (
@@ -105,7 +158,9 @@ export function Hero() {
         </div>
 
         <div className="hero__stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <div className="hero__deck">
+          <div className="hero__deck" ref={deck} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+            onWheel={onWheel} onDragStart={(e) => e.preventDefault()}
+            onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); step(1); } if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } }}>
             {cakes.map((c, k) => {
               const pos = posOf(k, active, n);
               return (
@@ -113,7 +168,7 @@ export function Hero() {
                   aria-label={c.name} tabIndex={pos === "0" ? 0 : -1}
                   onClick={(e) => { if (pos !== "0") { e.preventDefault(); pick(k); } }}>
                   <span className="hero__card-float">
-                    <img src={photoUrl(c)} srcSet={srcSetOf(c.photo)} sizes="260px" alt="" width={225} height={344} loading={k > 2 ? "lazy" : undefined} />
+                    <img src={photoUrl(c)} srcSet={srcSetOf(c.photo)} sizes="260px" alt="" width={225} height={344} loading={k > 2 ? "lazy" : undefined} draggable={false} />
                   </span>
                 </Link>
               );
@@ -134,6 +189,11 @@ export function Hero() {
               {cake.sizes.map((s) => <span key={s}>{t(`${s}см`)} <b>{tugrik(priceOf(cake, s))}</b></span>)}
             </span>
           </Link>}
+
+          {n > 1 && <>
+            <button className="hero__nav hero__nav--prev" type="button" aria-label={t("Өмнөх бялуу")} onClick={() => step(-1)}>‹</button>
+            <button className="hero__nav hero__nav--next" type="button" aria-label={t("Дараах бялуу")} onClick={() => step(1)}>›</button>
+          </>}
 
           <div className="hero__dots" role="tablist" aria-label={t("Бялуу сонгох")}>
             {cakes.map((c, k) => (

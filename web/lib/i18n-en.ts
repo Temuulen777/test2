@@ -177,6 +177,8 @@ export const EN: Record<string, string> = {
   "Сагс руу буцах": "Back to the cart",
   "Дууссан": "Sold out",
   "Зургууд": "Photos",
+  "Өмнөх бялуу": "Previous cake",
+  "Дараах бялуу": "Next cake",
   "Өмнөх зураг": "Previous photo",
   "Дараах зураг": "Next photo",
   "Энэ бялуу дууссан": "This cake is sold out",
