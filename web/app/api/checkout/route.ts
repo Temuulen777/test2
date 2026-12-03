@@ -18,6 +18,7 @@ const Body = z.object({
     name: z.string().trim().min(1).max(60),
     phone: z.string().regex(/^\d{8}$/),
     phone2: z.string().regex(/^\d{8}$/).optional().or(z.literal("")),
+    email: z.string().trim().toLowerCase().email().max(200).optional().or(z.literal("")),
   }),
 });
 
@@ -42,34 +43,37 @@ export async function POST(req: Request) {
   if (!lines.length) return fail(400, "Сагс хоосон байна", o.lang);
   const total = lines.reduce((s, l) => s + l.unit * l.qty, 0);
 
+  // Checks the order window, the slot's capacity and cake stock, and saves the order — all under one lock
   const sb = db();
-  const { data: order, error } = await sb
-    .from("orders")
-    .insert({
+  const { data: placed, error } = await sb.rpc("place_order", {
+    p: {
       lang: o.lang,
       customer_name: o.customer.name,
       phone: o.customer.phone,
-      phone2: o.customer.phone2 || null,
+      phone2: o.customer.phone2 || "",
+      email: o.customer.email || "",
       branch_id: o.branch,
       pickup_date: o.date,
       pickup_time: o.time,
       total,
-    })
-    .select("id")
-    .single();
-  if (error || !order) {
-    console.error("order insert", error);
+      items: lines.map((l) => ({ cake_id: l.cake.id, cake_slug: l.cake.slug, cake_name: l.cake.name, size: l.size, unit_price: l.unit, qty: l.qty })),
+    },
+  });
+  const r = placed as { ok: boolean; id?: string; error?: string; left?: number; cake?: string } | null;
+  if (error || !r) {
+    console.error("place_order", error);
     return fail(500, "Захиалга үүсгэж чадсангүй. Дахин оролдоно уу", o.lang);
   }
-
-  const { error: itemsError } = await sb.from("order_items").insert(
-    lines.map((l) => ({ order_id: order.id, cake_slug: l.cake.slug, cake_name: l.cake.name, size: l.size, unit_price: l.unit, qty: l.qty })),
-  );
-  if (itemsError) {
-    console.error("order items insert", itemsError);
-    await sb.from("orders").update({ status: "cancelled" }).eq("id", order.id);
-    return fail(500, "Захиалга үүсгэж чадсангүй. Дахин оролдоно уу", o.lang);
+  if (!r.ok) {
+    const msg =
+      r.error === "closed" ? "Урьдчилсан захиалга хаагдсан байна"
+      : r.error === "slot_closed" ? "Энэ цагийн захиалга хаагдсан. Өөр цаг сонгоно уу"
+      : r.error === "slot_full" ? (r.left ? `Энэ цагт ${r.left} бялуу л үлдсэн. Тоог багасгах эсвэл өөр цаг сонгоно уу` : "Энэ цаг дүүрсэн. Өөр цаг эсвэл салбар сонгоно уу")
+      : r.error === "sold_out" ? (r.left ? `${r.cake} ${r.left} ширхэг л үлдсэн` : `${r.cake} дууссан`)
+      : "Захиалга үүсгэж чадсангүй. Дахин оролдоно уу";
+    return Response.json({ error: t(o.lang, msg), code: r.error }, { status: 409 });
   }
+  const order = { id: r.id! };
 
   const site = env("SITE_URL") || new URL(req.url).origin;
   try {

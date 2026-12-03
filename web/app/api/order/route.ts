@@ -1,6 +1,8 @@
 // GET /api/order?id=… — status of one order for the "thank you" page.
 // The id is a random UUID only the customer has; the answer holds no name or phone.
+import { after } from "next/server";
 import { db } from "@/lib/server/db";
+import { sendConfirmation } from "@/lib/server/confirm";
 import { getCheckout } from "@/lib/server/byl";
 import { paymentsReady } from "@/lib/server/env";
 
@@ -28,6 +30,9 @@ export async function GET(req: Request) {
       }
     } catch { /* keep "pending" */ }
   }
+
+  // If the webhook's e-mail did not go out, try again (sent at most once)
+  if (o.status === "paid") after(() => sendConfirmation(o.id));
 
   const pub = { ...o, byl_checkout_id: undefined };
   return Response.json(pub, { headers: { "Cache-Control": "no-store" } });

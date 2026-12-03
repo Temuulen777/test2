@@ -5,6 +5,7 @@ import { branchOrder, branches, pickupDates, timeSlots } from "@/lib/catalog";
 import { useBranch, usePickup } from "@/lib/store";
 import { useLang } from "./lang";
 import { Chips } from "./cake-bits";
+import { useAvailability } from "./availability";
 import { Calendar, Clock, Pin } from "./icons";
 
 /** Header dropdown "Очиж авах: IC Tower 2 давхарт ▾" */
@@ -73,17 +74,26 @@ export function BranchChips() {
 export function DateTimeChips() {
   const { t } = useLang();
   const { date, time, setPickup } = usePickup();
+  const { id: branch } = useBranch();
+  const { slot, takes } = useAvailability();
+  // A short word under a time that cannot be picked, or is nearly full
+  const note = (d: string, s: string) => {
+    const x = slot(branch, d, s);
+    if (!takes(branch, d, s)) return t(x && !x.closed ? "дүүрсэн" : "хаагдсан");
+    if (x?.left != null && x.left <= 5) return t(`${x.left} үлдсэн`);
+    return undefined;
+  };
   return (
     <>
       <div className="chip-group">
         <span className="chip-group__label"><Calendar />{t("Захиалга очиж авах өдөр")}</span>
         <Chips label={t("Өдөр")} value={date} onPick={(v) => setPickup({ date: v })}
-          options={pickupDates.map((d) => ({ value: d.value, label: t(d.label) }))} />
+          options={pickupDates.map((d) => ({ value: d.value, label: t(d.label), disabled: !timeSlots.some((s) => takes(branch, d.value, s)) }))} />
       </div>
       <div className="chip-group">
         <span className="chip-group__label"><Clock />{t("Захиалга очиж авах цаг")}</span>
         <Chips label={t("Цаг")} value={time} onPick={(v) => setPickup({ time: v })}
-          options={timeSlots.map((s) => ({ value: s, label: s }))} />
+          options={timeSlots.map((s) => ({ value: s, label: s, disabled: !takes(branch, date, s), note: note(date, s) }))} />
       </div>
     </>
   );

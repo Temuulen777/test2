@@ -9,7 +9,8 @@ import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
 import { cameFromSite } from "./chrome";
-import { Chips, HotBadge, QuickAdd, SizePrice, sizeLabel } from "./cake-bits";
+import { CakeBadge, Chips, QuickAdd, SizePrice, sizeLabel } from "./cake-bits";
+import { useAvailability } from "./availability";
 import { DateTimeChips } from "./pickup";
 import { CartSheet } from "./cart-sheet";
 import { CartIcon, ShareIcon } from "./icons";
@@ -64,6 +65,10 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
   const { add } = useCart();
   const [size, setSize] = useState<Size>(defaultSize(cake));
   const [qty, setQty] = useState(1);
+  const { open, cakeLeft } = useAvailability();
+  const left = cakeLeft(cake.id);
+  const sold = left === 0;
+  const max = Math.min(99, left ?? 99);
 
   const addToCart = () => {
     add(cartKey(cake.id, size), qty);
@@ -91,6 +96,10 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
 
       {children}
 
+      {sold ? <p className="product__note product__note--bad" role="status">{t("Энэ бялуу дууссан")}</p>
+        : !open ? <p className="product__note product__note--bad" role="status">{t("Урьдчилсан захиалга хаагдсан байна")}</p>
+        : left != null && left <= 10 && <p className="product__note" role="status">{t(`${left} ширхэг үлдсэн`)}</p>}
+
       {cake.code && <p className="product__code">{t("Бүтээгдэхүүний код:")} <b>{cake.code}</b></p>}
 
       <div className="product__options">
@@ -106,14 +115,14 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
         <div className="qty" role="group" aria-label={t("Тоо ширхэг")}>
           <button className="qty__btn" type="button" aria-label={t("Хасах")} disabled={qty <= 1} onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
           <span className="qty__value">{qty}</span>
-          <button className="qty__btn" type="button" aria-label={t("Нэмэх")} onClick={() => setQty(Math.min(99, qty + 1))}>+</button>
+          <button className="qty__btn" type="button" aria-label={t("Нэмэх")} disabled={qty >= max} onClick={() => setQty(Math.min(max, qty + 1))}>+</button>
         </div>
-        <button className="product__add" type="button"
+        <button className="product__add" type="button" disabled={sold || !open}
           onClick={() => { addToCart(); toast(t(`${cake.name} ${size} см · ${qty}ш сагсанд нэмэгдлээ`)); }}>
           <CartIcon />
           {t("САГСЛАХ")}
         </button>
-        <button className="product__order" type="button" onClick={() => { addToCart(); router.push(href("/cart")); }}>
+        <button className="product__order" type="button" disabled={sold || !open} onClick={() => { addToCart(); router.push(href("/cart")); }}>
           {t("ЗАХИАЛАХ")}
         </button>
       </div>
@@ -135,7 +144,7 @@ export function Similar({ cake, cakes }: { cake: Cake; cakes: Cake[] }) {
           <Link key={c.slug} className="similar__card" href={href("/cakes/" + c.slug)} replace>
             <span className="similar__photo">
               <img src={photoUrl(c)} alt={c.name} width={225} height={344} loading="lazy" />
-              <HotBadge />
+              <CakeBadge cake={c} />
               <QuickAdd cake={c} />
             </span>
             <span className="similar__name">{c.name}</span>

@@ -133,11 +133,13 @@ function CustomerForm({ onClose, onSettings }: { onClose: () => void; onSettings
     const name = String(f.get("name") || "").trim().slice(0, 60);
     const phone = String(f.get("phone") || "").replace(/\D/g, "");
     const phone2 = String(f.get("phone2") || "").replace(/\D/g, "");
+    const email = String(f.get("email") || "").trim().toLowerCase().slice(0, 200);
     const msg = !name ? "Нэрээ оруулна уу"
       : phone.length !== 8 ? "Утасны дугаар 8 оронтой байна"
-      : phone2 && phone2.length !== 8 ? "Нэмэлт утас 8 оронтой байна" : "";
+      : phone2 && phone2.length !== 8 ? "Нэмэлт утас 8 оронтой байна"
+      : email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "Имэйл хаяг буруу байна" : "";
     if (msg) return setError(t(msg));
-    setCustomer({ name, phone, phone2 });
+    setCustomer({ name, phone, phone2, email });
     onClose();
   };
 
@@ -153,6 +155,7 @@ function CustomerForm({ onClose, onSettings }: { onClose: () => void; onSettings
       <label>{t("Нэр")}<input name="name" type="text" autoComplete="name" required placeholder={t("Таны нэр")} defaultValue={customer?.name} /></label>
       <label>{t("Утасны дугаар")}<input name="phone" type="tel" inputMode="numeric" autoComplete="tel" required placeholder={t("8 оронтой дугаар")} pattern="[0-9]{8}" maxLength={8} defaultValue={customer?.phone} /></label>
       <label>{t("Нэмэлт утас")} <span>{t("(заавал биш)")}</span><input name="phone2" type="tel" inputMode="numeric" placeholder={t("8 оронтой дугаар")} pattern="[0-9]{8}" maxLength={8} defaultValue={customer?.phone2} /></label>
+      <label>{t("Имэйл")} <span>{t("(заавал биш)")}</span><input name="email" type="email" autoComplete="email" maxLength={200} placeholder={t("Захиалгын баталгаа имэйлээр ирнэ")} defaultValue={customer?.email} /></label>
       <p className="customer-form__error" hidden={!error}>{error}</p>
       <div className="customer-form__actions">
         <button type="button" className="customer-form__cancel" onClick={onClose}>{t("Болих")}</button>

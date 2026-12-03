@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/toast";
 import { SiteChrome } from "@/components/chrome";
 import { Footer } from "@/components/footer";
 import { CatalogProvider } from "@/components/catalog";
+import { AvailabilityProvider } from "@/components/availability";
 import { getCakes } from "@/lib/server/cakes";
 import "../globals.css";
 
@@ -47,12 +48,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body>
         <LangProvider lang={lang}>
           <CatalogProvider cakes={cakes}>
+          <AvailabilityProvider>
           <ToastProvider>
             <SiteChrome>
               {children}
               <Footer lang={lang} />
             </SiteChrome>
           </ToastProvider>
+          </AvailabilityProvider>
           </CatalogProvider>
         </LangProvider>
       </body>

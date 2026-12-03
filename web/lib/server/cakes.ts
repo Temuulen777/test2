@@ -8,7 +8,7 @@ import { env } from "./env";
 export type CakeRow = {
   id: number; slug: string; name: string; sizes: number[]; price15: number | null; price21: number | null;
   photo: string; code: string | null; feature_mn: string | null; feature_en: string | null;
-  sort: number; hidden: boolean; updated_at: string; updated_by: string | null;
+  sort: number; hidden: boolean; stock: number | null; updated_at: string; updated_by: string | null;
 };
 
 export const toCake = (r: CakeRow): Cake => ({

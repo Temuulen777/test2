@@ -21,6 +21,7 @@ export const CakeInput = z
     feature_mn: z.string().trim().max(1000).nullable(),
     feature_en: z.string().trim().max(1000).nullable(),
     sort: z.number().int().min(-999).max(999),
+    stock: z.number().int().min(0).max(100000).nullable(),
     hidden: z.boolean(),
   })
   .refine((c) => !c.sizes.includes(15) || c.price15 != null, { message: "15 см-ийн үнийг оруулна уу", path: ["price15"] })

@@ -1,11 +1,13 @@
 "use client";
 // Admin (admin.nomadd.space): sign in with e-mail, then edit, add, hide or remove cakes.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { OrdersTab } from "./admin-orders";
+import { LimitsTab } from "./admin-limits";
 
 type Row = {
   id: number; slug: string; name: string; sizes: number[]; price15: number | null; price21: number | null;
   photo: string; code: string | null; feature_mn: string | null; feature_en: string | null;
-  sort: number; hidden: boolean; updated_at: string; updated_by: string | null;
+  sort: number; hidden: boolean; stock: number | null; updated_at: string; updated_by: string | null;
 };
 type Draft = Omit<Row, "id" | "updated_at" | "updated_by"> & { id: number | null };
 
@@ -108,9 +110,34 @@ function Login({ note, onIn }: { note: string; onIn: (email: string) => void }) 
   );
 }
 
-// ---------- Cakes ----------
+// ---------- Signed in: Orders | Cakes ----------
 function Dashboard({ me, onOut }: { me: string; onOut: () => void }) {
+  const [tab, setTab] = useState<"orders" | "cakes" | "limits">("orders");
+  const logout = async () => { await api("/api/admin/logout", { method: "POST" }).catch(() => {}); onOut(); };
+  return (
+    <div className="adm-page">
+      <header className="adm-bar">
+        <img className="adm-logo" src="/assets/namu-logo.png" alt="coffee namu" width={52} height={30} />
+        <nav className="adm-tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "orders"} onClick={() => setTab("orders")}>Захиалга</button>
+          <button role="tab" aria-selected={tab === "cakes"} onClick={() => setTab("cakes")}>Бялуу</button>
+          <button role="tab" aria-selected={tab === "limits"} onClick={() => setTab("limits")}>Хязгаар</button>
+        </nav>
+        <span className="adm-bar__me">{me}</span>
+        <a className="adm-btn" href={SITE + "/mn/cakes"} target="_blank" rel="noreferrer">Сайт үзэх ↗</a>
+        <button className="adm-btn" onClick={logout}>Гарах</button>
+      </header>
+      <main className="adm-main">
+        {tab === "orders" ? <OrdersTab onOut={onOut} /> : tab === "cakes" ? <CakesTab onOut={onOut} /> : <LimitsTab onOut={onOut} />}
+      </main>
+    </div>
+  );
+}
+
+// ---------- Cakes ----------
+function CakesTab({ onOut }: { onOut: () => void }) {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [taken, setTaken] = useState<Record<string, number>>({});
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<Draft | null>(null);
   const [flash, setFlash] = useState("");
@@ -119,31 +146,21 @@ function Dashboard({ me, onOut }: { me: string; onOut: () => void }) {
   const load = () => setVersion((v) => v + 1);
   useEffect(() => {
     let live = true;
-    api<{ cakes: Row[] }>("/api/admin/cakes")
-      .then((r) => { if (live) { setRows(r.cakes); setError(""); } })
+    api<{ cakes: Row[]; taken: Record<string, number> }>("/api/admin/cakes")
+      .then((r) => { if (live) { setRows(r.cakes); setTaken(r.taken || {}); setError(""); } })
       .catch((e) => { if (!live) return; if (e.status === 401) onOut(); else setError(e.message); });
     return () => { live = false; };
   }, [version, onOut]);
 
-  const logout = async () => { await api("/api/admin/logout", { method: "POST" }).catch(() => {}); onOut(); };
   const saved = (text: string) => { setEditing(null); setFlash(text); load(); setTimeout(() => setFlash(""), 5000); };
 
   const blank = (): Draft => ({
     id: null, slug: "", name: "", sizes: [21], price15: 89800, price21: null, photo: "", code: null,
-    feature_mn: null, feature_en: null, sort: (rows?.reduce((m, r) => Math.max(m, r.sort), -1) ?? -1) + 1, hidden: false,
+    feature_mn: null, feature_en: null, sort: (rows?.reduce((m, r) => Math.max(m, r.sort), -1) ?? -1) + 1, hidden: false, stock: null,
   });
 
   return (
-    <div className="adm-page">
-      <header className="adm-bar">
-        <img className="adm-logo" src="/assets/namu-logo.png" alt="coffee namu" width={52} height={30} />
-        <b>Бялууны удирдлага</b>
-        <span className="adm-bar__me">{me}</span>
-        <a className="adm-btn" href={SITE + "/mn/cakes"} target="_blank" rel="noreferrer">Сайт үзэх ↗</a>
-        <button className="adm-btn" onClick={logout}>Гарах</button>
-      </header>
-
-      <main className="adm-main">
+      <>
         <div className="adm-head">
           <h1>Бялуунууд {rows && <span className="adm-muted">({rows.length})</span>}</h1>
           <button className="adm-btn adm-btn--primary" onClick={() => setEditing(blank())} disabled={!!editing}>+ Шинэ бялуу</button>
@@ -169,6 +186,9 @@ function Dashboard({ me, onOut }: { me: string; onOut: () => void }) {
                         {r.sizes.includes(15) && <>15 см: {money(r.price15)} </>}
                         {r.sizes.includes(21) && <>21 см: {money(r.price21)}</>}
                       </span>
+                      <span className={"adm-small " + (r.stock != null && (taken[r.id] ?? 0) >= r.stock ? "adm-error" : "adm-muted")}>
+                        Захиалсан {taken[r.id] ?? 0}{r.stock != null ? ` / ${r.stock} · үлдсэн ${Math.max(r.stock - (taken[r.id] ?? 0), 0)}` : " · хязгааргүй"}
+                      </span>
                       <span className="adm-muted adm-small">/{r.slug} · дараалал {r.sort}{r.updated_by ? ` · ${r.updated_by}` : ""}</span>
                     </div>
                     <button className="adm-btn" onClick={() => setEditing({ ...r })} disabled={!!editing}>Засах</button>
@@ -178,8 +198,7 @@ function Dashboard({ me, onOut }: { me: string; onOut: () => void }) {
             ))}
           </ul>
         )}
-      </main>
-    </div>
+      </>
   );
 }
 
@@ -275,6 +294,11 @@ function Editor({ draft, onCancel, onSaved }: { draft: Draft; onCancel: () => vo
               <input type="number" min={-999} max={999} value={d.sort} onChange={(e) => set("sort", Number(e.target.value) || 0)} />
             </label>
           </div>
+
+          <label>Нийт тоо ширхэг (бүх салбар, бүх хэмжээ)
+            <input inputMode="numeric" placeholder="Хоосон = хязгааргүй" value={d.stock ?? ""} onChange={(e) => set("stock", num(e.target.value))} />
+            <span className="adm-muted adm-small">Захиалга энэ тоонд хүрэхэд сайт дээр «Дууссан» гэж харагдана.</span>
+          </label>
 
           <label>Онцлог, шинж чанар (Монгол)
             <textarea rows={3} maxLength={1000} value={d.feature_mn ?? ""} onChange={(e) => set("feature_mn", e.target.value || null)} />

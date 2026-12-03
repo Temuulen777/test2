@@ -88,7 +88,7 @@ export function usePickup() {
 }
 
 // ---- Customer: name + phone ----
-export type Customer = { name: string; phone: string; phone2?: string };
+export type Customer = { name: string; phone: string; phone2?: string; email?: string };
 export function useCustomer() {
   const raw = useStored("namu-customer");
   const c = parse<Customer | null>(raw, null);

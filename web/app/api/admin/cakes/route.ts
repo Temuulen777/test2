@@ -8,9 +8,11 @@ import { forgetCakes } from "@/lib/server/cakes";
 export async function GET(req: Request) {
   const g = await guard(req);
   if ("res" in g) return g.res;
-  const { data, error } = await db().from("cakes").select("*").order("sort").order("id");
+  const sb = db();
+  const [{ data, error }, avail] = await Promise.all([sb.from("cakes").select("*").order("sort").order("id"), sb.rpc("availability")]);
   if (error) return Response.json({ error: dbMessage(error) }, { status: 500 });
-  return Response.json({ cakes: data, me: g.email }, { headers: { "Cache-Control": "no-store" } });
+  const taken = (avail.data as { cakes?: Record<string, number> } | null)?.cakes ?? {}; // sold + held, per cake id
+  return Response.json({ cakes: data, taken, me: g.email }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: Request) {

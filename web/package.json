@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "find .next .open-next -name '* [0-9]*' -prune -exec rm -rf {} + 2>/dev/null || true",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

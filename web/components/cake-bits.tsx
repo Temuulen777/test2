@@ -5,6 +5,7 @@ import { cartKey, defaultSize, photoUrl, priceOf, slicesOf, tugrik, type Cake, t
 import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
+import { useAvailability } from "./availability";
 import { CartIcon, FlameIcon } from "./icons";
 
 export const Slices = ({ n }: { n: number }) => (
@@ -31,11 +32,20 @@ export function HotBadge() {
   return <span className="hot-badge"><FlameIcon />{t("Эрэлттэй")}</span>;
 }
 
+/** "Эрэлттэй", or "Дууссан" when no piece is left */
+export function CakeBadge({ cake }: { cake: Cake }) {
+  const { t } = useLang();
+  const { soldOut } = useAvailability();
+  return soldOut(cake.id) ? <span className="hot-badge sold-badge">{t("Дууссан")}</span> : <HotBadge />;
+}
+
 /** "САГСЛАХ" that slides up over a cake photo: adds one cake without opening its page */
 export function QuickAdd({ cake }: { cake: Cake }) {
   const { t } = useLang();
   const { add } = useCart();
   const toast = useToast();
+  const { soldOut } = useAvailability();
+  if (soldOut(cake.id)) return null;
   return (
     <button className="quick-add" type="button" aria-label={t(`${cake.name} сагслах`)}
       onClick={(e) => {
@@ -53,12 +63,13 @@ export function QuickAdd({ cake }: { cake: Cake }) {
 
 export function CakeCard({ cake }: { cake: Cake }) {
   const { href } = useLang();
+  const { soldOut } = useAvailability();
   return (
-    <div className="cake">
+    <div className={"cake" + (soldOut(cake.id) ? " is-sold" : "")}>
       <Link className="cake__select" href={href("/cakes/" + cake.slug)}>
         <span className="cake__image">
           <img className="cake__photo" src={photoUrl(cake)} alt={cake.name} width={225} height={344} loading="lazy" />
-          <HotBadge />
+          <CakeBadge cake={cake} />
           <QuickAdd cake={cake} />
         </span>
         <span className="cake__text">
@@ -72,13 +83,14 @@ export function CakeCard({ cake }: { cake: Cake }) {
 
 /** Row of round option buttons (size, day, time, branch) */
 export function Chips<V extends string | number>({ label, options, value, onPick }: {
-  label: string; options: { value: V; label: string }[]; value: V; onPick: (v: V) => void;
+  label: string; options: { value: V; label: string; disabled?: boolean; note?: string }[]; value: V; onPick: (v: V) => void;
 }) {
   return (
     <div className="chips" role="radiogroup" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} className="chip" type="button" role="radio" aria-checked={o.value === value} onClick={() => onPick(o.value)}>
-          {o.label}
+        <button key={o.value} className="chip" type="button" role="radio" aria-checked={o.value === value}
+          disabled={o.disabled} title={o.note} onClick={() => onPick(o.value)}>
+          {o.label}{o.note && <small className="chip__note">{o.note}</small>}
         </button>
       ))}
     </div>

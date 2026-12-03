@@ -8,6 +8,7 @@ import { useLang } from "./lang";
 import { useToast } from "./toast";
 import { useOpenCustomer } from "./chrome";
 import { useCartLines } from "./cart-sheet";
+import { useAvailability } from "./availability";
 import { Calendar, Clock, Pin, TrashIcon } from "./icons";
 
 export function Checkout() {
@@ -20,6 +21,7 @@ export function Checkout() {
   const { cart } = useCart();
   const { lines, total, count, setQty } = useCartLines();
   const [busy, setBusy] = useState(false);
+  const avail = useAvailability();
   const dateLabel = pickupDates.find((d) => d.value === date)!.label;
 
   const order = async () => {
@@ -34,11 +36,33 @@ export function Checkout() {
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (res.ok && data.url) { location.assign(data.url); return; }   // BYL payment page
       toast(t(data.error || "Төлбөр төлөх алхам удахгүй нэмэгдэнэ"));
+      if (res.status === 409) avail.refresh(); // limits changed: show what is left now
     } catch {
       toast(t("Сүлжээний алдаа. Дахин оролдоно уу"));
     }
     setBusy(false);
   };
+
+  // Why this order cannot go through right now (the server checks again)
+  const perCake = new Map<number, { name: string; n: number }>();
+  for (const l of lines) {
+    const p = perCake.get(l.cake.id) ?? { name: l.cake.name, n: 0 };
+    p.n += l.n; perCake.set(l.cake.id, p);
+  }
+  const problems: string[] = [];
+  if (lines.length) {
+    if (!avail.open) problems.push(t("Урьдчилсан захиалга хаагдсан байна"));
+    else {
+      const s = avail.slot(branchId, date, time);
+      if (s?.closed) problems.push(t("Энэ цагийн захиалга хаагдсан. Өөр цаг сонгоно уу"));
+      else if (!avail.takes(branchId, date, time, count))
+        problems.push(s?.left ? t(`Энэ цагт ${s.left} бялуу л үлдсэн. Тоог багасгах эсвэл өөр цаг сонгоно уу`) : t("Энэ цаг дүүрсэн. Өөр цаг эсвэл салбар сонгоно уу"));
+      for (const [id, p] of perCake) {
+        const left = avail.cakeLeft(id);
+        if (left != null && p.n > left) problems.push(left ? t(`${p.name} ${left} ширхэг л үлдсэн`) : t(`${p.name} дууссан`));
+      }
+    }
+  }
 
   return (
     <main className="checkout">
@@ -85,7 +109,10 @@ export function Checkout() {
             <b>{customer ? `${customer.name} · ${customer.phone}` : t("Нэр, утасны дугаараа оруулна уу")}</b>
             <em>{t(customer ? "Засах" : "Нэмэх")}</em>
           </button>
-          <button className="summary__order" type="button" disabled={!lines.length || busy} onClick={order}>{t("ЗАХИАЛАХ")}</button>
+          {problems.length > 0 && (
+            <ul className="summary__warn" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+          )}
+          <button className="summary__order" type="button" disabled={!lines.length || busy || problems.length > 0} onClick={order}>{t("ЗАХИАЛАХ")}</button>
           <Link className="summary__continue" href={href("/cakes")}>{t("ХУДАЛДАН АВАЛТ ҮРГЭЛЖЛҮҮЛЭХ")}</Link>
         </aside>
       </div>
