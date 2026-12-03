@@ -970,15 +970,48 @@ html.festive {
 /* Photo: full width on phones */
 .product__gallery { display: block; }
 
+.product__stage { position: relative; min-width: 0; }
+.product__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.product__track::-webkit-scrollbar { display: none; }
+.product__track:focus-visible { outline: 2px solid var(--gray-900); outline-offset: -2px; }
+.product__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+
 .product__photo {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 225 / 344;
+  aspect-ratio: 3 / 4;
   max-height: 72vh;
   object-fit: cover;
   background: var(--gray-100);
+  user-select: none;
 }
+
+.product__dots {
+  position: absolute;
+  left: 0; right: 0; bottom: 12px;
+  display: flex; justify-content: center; gap: 6px;
+  pointer-events: none;
+}
+.product__dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 2px rgba(0, 0, 0, 0.4); transition: background 0.2s, transform 0.2s; }
+.product__dots span.is-on { background: #fff; transform: scale(1.25); }
+
+.product__arrow {
+  position: absolute; top: 50%; translate: 0 -50%;
+  display: none; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85); color: #111; font-size: 26px; line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); cursor: pointer;
+}
+.product__arrow--prev { left: 10px; }
+.product__arrow--next { right: 10px; }
+.product__arrow:disabled { opacity: 0; pointer-events: none; }
 
 .product__thumbs { display: none; }
 
@@ -1299,7 +1332,10 @@ html.festive {
   }
 
   .product__thumb[aria-current="true"] { border-color: var(--gray-900); }
-  .product__thumb img { display: block; width: 100%; height: auto; aspect-ratio: 225 / 344; object-fit: cover; }
+  .product__thumb img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .product__arrow { display: grid; }
+  .product__dots { display: none; }
+  .product__stage { border-radius: 8px; overflow: hidden; }
 
   .product__details { padding: 0; }
   .product__title { font-size: 32px; }

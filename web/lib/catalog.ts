@@ -12,6 +12,7 @@ export type Cake = {
   price15: number | null; // ₮, 15 см
   price21: number | null; // ₮, 21 см
   photo: string;        // file in /public/assets, or a full URL (uploaded at /admin)
+  gallery: string[];    // more photos for the cake page, same kinds of values
   code?: string;        // product code from the shop
   feature?: string;     // "Онцлог, шинж чанар" in Mongolian
   featureEn?: string;   // the same in English
@@ -22,7 +23,13 @@ export const hasSize = (cake: Cake, size: number): size is Size => cake.sizes.in
 export const defaultSize = (cake: Cake): Size => (Math.max(...cake.sizes) as Size);
 export const priceOf = (cake: Cake, size: Size) => (size === 15 ? cake.price15 : cake.price21) ?? 0;
 export const slicesOf = (size: Size) => (size === 15 ? 5 : 10);
-export const photoUrl = (cake: Cake) => (/^https:\/\//.test(cake.photo) ? cake.photo : "/assets/" + cake.photo);
+export const srcOf = (p: string) => (/^https:\/\//.test(p) ? p : "/assets/" + p);
+export const photoUrl = (cake: Cake) => srcOf(cake.photo);
+/** Our own WebP photos come with a 600px copy ("cake-1.webp" → "cake-1-sm.webp"): lets lists load the small one */
+export const srcSetOf = (p: string) =>
+  /^cake-\d+(-\d+)?\.webp$/.test(p) ? `${srcOf(p.replace(/\.webp$/, "-sm.webp"))} 600w, ${srcOf(p)} 1200w` : undefined;
+/** The main photo first, then the extra ones */
+export const photosOf = (cake: Cake) => [cake.photo, ...cake.gallery];
 export const money = (n: number) => n.toLocaleString("en-US");
 export const tugrik = (n: number) => money(n) + "₮";
 

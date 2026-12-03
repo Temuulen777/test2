@@ -70,6 +70,12 @@
 .adm-grid { display: grid; grid-template-columns: 200px 1fr; gap: 20px; }
 .adm-photo { display: grid; gap: 8px; align-content: start; }
 .adm-photo img, .adm-photo__empty { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+.adm-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.adm-gallery > b, .adm-gallery > label { grid-column: 1 / -1; }
+.adm-gallery__item { display: grid; gap: 4px; }
+.adm-gallery__item img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.adm-gallery__tools { display: flex; gap: 2px; justify-content: center; }
+.adm-btn--sm { min-height: 30px; padding: 2px 8px; font-size: 13px; }
 .adm-photo__empty { display: grid; place-items: center; color: var(--muted); background: var(--bg); }
 .adm-fields { display: grid; gap: 14px; }
 .adm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -123,3 +129,4 @@
   .adm-size { grid-template-columns: 1fr 130px; }
   .adm-bar__me { order: 3; width: 100%; margin: 0; }
 }
+.adm-photo .adm-gallery { grid-column: 1 / -1; }

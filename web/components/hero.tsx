@@ -2,7 +2,7 @@
 // Home page hero: text + fanned 3D deck of cakes that take turns in the middle + countdown.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { photoUrl, priceOf, tugrik, type Cake } from "@/lib/catalog";
+import { photoUrl, priceOf, srcSetOf, tugrik, type Cake } from "@/lib/catalog";
 import { useCakes } from "./catalog";
 import { useLang } from "./lang";
 import { ArrowIcon, Calendar, Clock, Pin } from "./icons";
@@ -88,7 +88,7 @@ export function Hero() {
           </p>
 
           <div className="hero__cta" style={d(0.6)}>
-            <Link className="hero__btn hero__btn--primary" href={href("/locations")}>
+            <Link className="hero__btn hero__btn--primary" href={href("/cakes?pick=1")}>
               {t("Салбараа сонгох")}
               <ArrowIcon />
             </Link>
@@ -113,7 +113,7 @@ export function Hero() {
                   aria-label={c.name} tabIndex={pos === "0" ? 0 : -1}
                   onClick={(e) => { if (pos !== "0") { e.preventDefault(); pick(k); } }}>
                   <span className="hero__card-float">
-                    <img src={photoUrl(c)} alt="" width={225} height={344} loading={k > 2 ? "lazy" : undefined} />
+                    <img src={photoUrl(c)} srcSet={srcSetOf(c.photo)} sizes="260px" alt="" width={225} height={344} loading={k > 2 ? "lazy" : undefined} />
                   </span>
                 </Link>
               );

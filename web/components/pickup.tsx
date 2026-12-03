@@ -15,12 +15,35 @@ export function BranchPicker() {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false); // came from the hero's "Салбараа сонгох": show the cakes after the pick
 
-  // A link like /cakes?branch=3 picks that branch
+  // A link like /cakes?branch=3 picks that branch; /cakes?pick=1 opens the list to choose one
   useEffect(() => {
-    const fromUrl = new URLSearchParams(location.search).get("branch");
+    const q = new URLSearchParams(location.search);
+    const fromUrl = q.get("branch");
     if (fromUrl) setBranch(fromUrl);
+    if (q.get("pick")) {
+      asked.current = true;
+      history.replaceState(history.state, "", location.pathname); // a reload should not reopen it
+      const id = setTimeout(() => {
+        setOpen(true);
+        requestAnimationFrame(() => wrap.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true }));
+      }, 50);
+      return () => clearTimeout(id);
+    }
   }, [setBranch]);
+
+  const pick = (bid: string) => {
+    setBranch(bid);
+    setOpen(false);
+    btn.current?.focus({ preventScroll: true });
+    if (asked.current) {
+      asked.current = false;
+      const list = document.querySelector(".cake-rows");
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      list?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +70,7 @@ export function BranchPicker() {
           return (
             <li key={bid}>
               <button className="pickup__option" type="button" role="option" aria-selected={bid === id}
-                onClick={() => { setBranch(bid); setOpen(false); btn.current?.focus(); }}>
+                onClick={() => pick(bid)}>
                 <span className="pickup__option-name"><Pin /><b>{t(b.name)}</b>{b.floor && <span>{t(b.floor)}</span>}</span>
                 {b.desc && <span className="pickup__option-desc">{t(b.desc)}</span>}
               </button>

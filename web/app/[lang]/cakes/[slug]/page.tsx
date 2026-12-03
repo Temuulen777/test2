@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { branchOrder, branches, cakeBySlug, photoUrl, priceOf, slicesOf, tugrik } from "@/lib/catalog";
+import { branchOrder, branches, cakeBySlug, priceOf, slicesOf, tugrik } from "@/lib/catalog";
 import { getCakes } from "@/lib/server/cakes";
 import { isLang, t as tr, type Lang } from "@/lib/i18n";
-import { ProductBuy, ProductLayer, Similar } from "@/components/product";
+import { ProductBuy, ProductGallery, ProductLayer, Similar } from "@/components/product";
 import { Footer } from "@/components/footer";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/cakes/[slug]">): Promise<Metadata> {
@@ -22,14 +22,7 @@ export default async function CakePage({ params }: PageProps<"/[lang]/cakes/[slu
   return (
     <ProductLayer>
       <div className="product__inner">
-        <div className="product__gallery">
-          <img className="product__photo" src={photoUrl(cake)} alt={cake.name} width={225} height={344} />
-          <div className="product__thumbs">
-            <button className="product__thumb" type="button" aria-current="true" aria-label={t("Зураг 1")}>
-              <img src={photoUrl(cake)} alt="" width={225} height={344} />
-            </button>
-          </div>
-        </div>
+        <ProductGallery cake={cake} />
 
         <div className="product__details">
           <ProductBuy cake={cake}>

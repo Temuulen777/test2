@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { cartKey, defaultSize, photoUrl, priceOf, tugrik, type Cake, type Size } from "@/lib/catalog";
+import { cartKey, defaultSize, photoUrl, photosOf, priceOf, srcOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
 import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
@@ -54,6 +54,62 @@ export function ProductLayer({ children }: { children: React.ReactNode }) {
       {children}
       {sheet && <CartSheet onClose={() => setSheet(false)} />}
     </section>
+  );
+}
+
+/** Photos of one cake: swipe on a phone, thumbnails and arrows on a computer */
+export function ProductGallery({ cake }: { cake: Cake }) {
+  const { t } = useLang();
+  const photos = photosOf(cake);
+  const track = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const go = (i: number) => {
+    const el = track.current;
+    if (!el) return;
+    const k = Math.max(0, Math.min(photos.length - 1, i));
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: k * el.clientWidth, behavior: smooth ? "smooth" : "auto" });
+  };
+  const onScroll = () => {
+    const el = track.current;
+    if (el && el.clientWidth) setAt(Math.round(el.scrollLeft / el.clientWidth));
+  };
+  const many = photos.length > 1;
+
+  return (
+    <div className="product__gallery">
+      <div className="product__stage">
+        <div className="product__track" ref={track} onScroll={onScroll} tabIndex={many ? 0 : undefined}
+          aria-label={t("Зургууд")} aria-roledescription="carousel"
+          onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); go(at + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(at - 1); } }}>
+          {photos.map((p, i) => (
+            <div className="product__slide" key={p + i} aria-roledescription="slide" aria-label={`${i + 1} / ${photos.length}`}>
+              <img className="product__photo" src={srcOf(p)} srcSet={srcSetOf(p)} sizes="(min-width: 820px) 560px, 100vw"
+                alt={i === 0 ? cake.name : ""} width={1200} height={1600} loading={i === 0 ? undefined : "lazy"}
+                fetchPriority={i === 0 ? "high" : undefined} draggable={false} />
+            </div>
+          ))}
+        </div>
+        {many && (
+          <>
+            <button className="product__arrow product__arrow--prev" type="button" aria-label={t("Өмнөх зураг")} disabled={at === 0} onClick={() => go(at - 1)}>‹</button>
+            <button className="product__arrow product__arrow--next" type="button" aria-label={t("Дараах зураг")} disabled={at === photos.length - 1} onClick={() => go(at + 1)}>›</button>
+            <div className="product__dots" aria-hidden="true">
+              {photos.map((p, i) => <span key={p + i} className={i === at ? "is-on" : ""} />)}
+            </div>
+          </>
+        )}
+      </div>
+      {many && (
+        <div className="product__thumbs">
+          {photos.map((p, i) => (
+            <button key={p + i} className="product__thumb" type="button" aria-current={i === at} aria-label={t(`Зураг ${i + 1}`)} onClick={() => go(i)}>
+              <img src={srcOf(p.replace(/^(cake-\d+(?:-\d+)?)\.webp$/, "$1-sm.webp"))} alt="" width={600} height={800} loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -143,7 +199,7 @@ export function Similar({ cake, cakes }: { cake: Cake; cakes: Cake[] }) {
         {picks.map((c) => (
           <Link key={c.slug} className="similar__card" href={href("/cakes/" + c.slug)} replace>
             <span className="similar__photo">
-              <img src={photoUrl(c)} alt={c.name} width={225} height={344} loading="lazy" />
+              <img src={photoUrl(c)} srcSet={srcSetOf(c.photo)} sizes="(min-width: 820px) 220px, 50vw" alt={c.name} width={225} height={344} loading="lazy" />
               <CakeBadge cake={c} />
               <QuickAdd cake={c} />
             </span>

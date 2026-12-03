@@ -1,7 +1,7 @@
 "use client";
 // Small pieces shared by the cake list, product page and cart.
 import Link from "next/link";
-import { cartKey, defaultSize, photoUrl, priceOf, slicesOf, tugrik, type Cake, type Size } from "@/lib/catalog";
+import { cartKey, defaultSize, photoUrl, priceOf, slicesOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
 import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
@@ -68,7 +68,7 @@ export function CakeCard({ cake }: { cake: Cake }) {
     <div className={"cake" + (soldOut(cake.id) ? " is-sold" : "")}>
       <Link className="cake__select" href={href("/cakes/" + cake.slug)}>
         <span className="cake__image">
-          <img className="cake__photo" src={photoUrl(cake)} alt={cake.name} width={225} height={344} loading="lazy" />
+          <img className="cake__photo" src={photoUrl(cake)} srcSet={srcSetOf(cake.photo)} sizes="(min-width: 820px) 300px, 50vw" alt={cake.name} width={225} height={344} loading="lazy" />
           <CakeBadge cake={cake} />
           <QuickAdd cake={cake} />
         </span>

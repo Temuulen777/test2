@@ -17,6 +17,7 @@ export const CakeInput = z
     price15: price,
     price21: price,
     photo: z.string().trim().max(500).refine(photoOk, "Зураг буруу байна"),
+    gallery: z.array(z.string().trim().max(500).refine(photoOk, "Нэмэлт зураг буруу байна")).max(8, "Нэмэлт зураг 8-аас ихгүй").default([]),
     code: z.string().trim().max(20).nullable(),
     feature_mn: z.string().trim().max(1000).nullable(),
     feature_en: z.string().trim().max(1000).nullable(),

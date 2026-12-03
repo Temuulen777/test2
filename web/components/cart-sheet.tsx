@@ -2,7 +2,7 @@
 // Cart sheet on the cake page: pick-up card on top, then the cakes, then "Захиалах".
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { money, photoUrl, priceOf, resolveKey, slicesOf } from "@/lib/catalog";
+import { money, photoUrl, priceOf, resolveKey, slicesOf, srcSetOf } from "@/lib/catalog";
 import { useCakes } from "./catalog";
 import { useBranch, useCart, usePickup } from "@/lib/store";
 import { useLang } from "./lang";
@@ -80,7 +80,7 @@ export function CartSheet({ onClose }: { onClose: () => void }) {
           {lines.map((l) => (
             <li className="bag-item" key={l.key}>
               <div className="bag-item__top">
-                <img className="bag-item__photo" src={photoUrl(l.cake)} alt={l.cake.name} width={80} height={52} />
+                <img className="bag-item__photo" src={photoUrl(l.cake)} srcSet={srcSetOf(l.cake.photo)} sizes="80px" alt={l.cake.name} width={80} height={52} />
                 <div className="bag-item__text">
                   <span className="cake__meta"><span className="cake__size">{t(`${l.size}см`)}<span>·</span><Slices n={slicesOf(l.size)} /></span></span>
                   <span className="cake__name">{l.cake.name}</span>

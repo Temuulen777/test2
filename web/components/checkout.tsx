@@ -2,7 +2,7 @@
 // Cart page: the cakes with pick-up details, and the order summary with the customer.
 import Link from "next/link";
 import { useState } from "react";
-import { money, photoUrl, pickupDates } from "@/lib/catalog";
+import { money, photoUrl, pickupDates, srcSetOf } from "@/lib/catalog";
 import { useBranch, useCart, useCustomer, usePickup } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
@@ -72,7 +72,7 @@ export function Checkout() {
           <ul className="order-list">
             {lines.map((l) => (
               <li className="order-item" key={l.key}>
-                <img className="order-item__photo" src={photoUrl(l.cake)} alt={l.cake.name} width={120} height={120} />
+                <img className="order-item__photo" src={photoUrl(l.cake)} srcSet={srcSetOf(l.cake.photo)} sizes="120px" alt={l.cake.name} width={120} height={120} />
                 <div className="order-item__info">
                   <h3 className="order-item__name">{l.cake.name}</h3>
                   <p>{t("Хэмжээ:")} <b>{t(`${l.size} см`)}</b></p>

@@ -6,7 +6,7 @@ import { LimitsTab } from "./admin-limits";
 
 type Row = {
   id: number; slug: string; name: string; sizes: number[]; price15: number | null; price21: number | null;
-  photo: string; code: string | null; feature_mn: string | null; feature_en: string | null;
+  photo: string; gallery: string[]; code: string | null; feature_mn: string | null; feature_en: string | null;
   sort: number; hidden: boolean; stock: number | null; updated_at: string; updated_by: string | null;
 };
 type Draft = Omit<Row, "id" | "updated_at" | "updated_by"> & { id: number | null };
@@ -155,7 +155,7 @@ function CakesTab({ onOut }: { onOut: () => void }) {
   const saved = (text: string) => { setEditing(null); setFlash(text); load(); setTimeout(() => setFlash(""), 5000); };
 
   const blank = (): Draft => ({
-    id: null, slug: "", name: "", sizes: [21], price15: 89800, price21: null, photo: "", code: null,
+    id: null, slug: "", name: "", sizes: [21], price15: 89800, price21: null, photo: "", gallery: [], code: null,
     feature_mn: null, feature_en: null, sort: (rows?.reduce((m, r) => Math.max(m, r.sort), -1) ?? -1) + 1, hidden: false, stock: null,
   });
 
@@ -215,16 +215,23 @@ function Editor({ draft, onCancel, onSaved }: { draft: Draft; onCancel: () => vo
   const toggleSize = (s: number) =>
     set("sizes", d.sizes.includes(s) ? d.sizes.filter((x) => x !== s) : [...d.sizes, s].sort((a, b) => a - b));
 
-  const upload = async (file: File | undefined) => {
+  const upload = async (file: File | undefined, extra = false) => {
     if (!file) return;
     setUploading(true); setErr("");
     try {
       const fd = new FormData();
       fd.append("file", file);
       const r = await api<{ url: string }>("/api/admin/photo", { method: "POST", body: fd });
-      set("photo", r.url);
+      if (extra) setD((x) => ({ ...x, gallery: [...(x.gallery ?? []), r.url] }));
+      else set("photo", r.url);
     } catch (e) { setErr((e as Error).message); }
     setUploading(false);
+  };
+  const gallery = d.gallery ?? [];
+  const moveExtra = (i: number, by: number) => {
+    const g = [...gallery]; const j = i + by;
+    if (j < 0 || j >= g.length) return;
+    [g[i], g[j]] = [g[j], g[i]]; set("gallery", g);
   };
 
   const save = async (e: React.FormEvent) => {
@@ -255,7 +262,28 @@ function Editor({ draft, onCancel, onSaved }: { draft: Draft; onCancel: () => vo
             <input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={uploading}
               onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
-          <span className="adm-muted adm-small">Дөрвөлжин, цагаан дэвсгэртэй PNG/JPG/WEBP, 5 MB хүртэл</span>
+          <span className="adm-muted adm-small">Үндсэн зураг: жагсаалт болон бялууны хуудсанд эхэнд харагдана. Босоо (3:4) PNG/JPG/WEBP, 5 MB хүртэл.</span>
+
+          <div className="adm-gallery">
+            <b className="adm-small">Нэмэлт зургууд ({gallery.length}/8)</b>
+            {gallery.map((p, i) => (
+              <div className="adm-gallery__item" key={p + i}>
+                <img src={photoSrc(p)} alt="" />
+                <div className="adm-gallery__tools">
+                  <button type="button" className="adm-btn adm-btn--sm" aria-label="Өмнө нь" disabled={i === 0} onClick={() => moveExtra(i, -1)}>←</button>
+                  <button type="button" className="adm-btn adm-btn--sm" aria-label="Дараа нь" disabled={i === gallery.length - 1} onClick={() => moveExtra(i, 1)}>→</button>
+                  <button type="button" className="adm-btn adm-btn--sm" aria-label="Хасах" onClick={() => set("gallery", gallery.filter((_, k) => k !== i))}>✕</button>
+                </div>
+              </div>
+            ))}
+            {gallery.length < 8 && (
+              <label className="adm-btn">
+                {uploading ? "Хуулж байна…" : "+ Нэмэлт зураг"}
+                <input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={uploading}
+                  onChange={(e) => { upload(e.target.files?.[0], true); e.target.value = ""; }} />
+              </label>
+            )}
+          </div>
         </div>
 
         <div className="adm-fields">
