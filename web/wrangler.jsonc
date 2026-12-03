@@ -21,8 +21,6 @@
   "vars": {
     "SITE_URL": "https://nomadd.space",
     "BYL_PROJECT_ID": "1155",
-    // "1" while the BYL project is in Test mode (payments capped at 100₮). DELETE when switching to Live.
-    "BYL_TEST_MODE": "1",
     "SUPABASE_URL": "https://xlfxrsttnatzxvimwzih.supabase.co"
   }
 }
