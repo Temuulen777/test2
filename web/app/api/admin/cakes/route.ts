@@ -1,0 +1,38 @@
+// GET  /api/admin/cakes — every cake, hidden ones too.
+// POST /api/admin/cakes — add a cake.
+import { db } from "@/lib/server/db";
+import { guard } from "@/lib/server/admin";
+import { CakeInput, dbMessage, firstIssue } from "@/lib/server/admin-cakes";
+import { forgetCakes } from "@/lib/server/cakes";
+
+export async function GET(req: Request) {
+  const g = await guard(req);
+  if ("res" in g) return g.res;
+  const sb = db();
+  const [{ data, error }, avail] = await Promise.all([sb.from("cakes").select("*").order("sort").order("id"), sb.rpc("availability")]);
+  if (error) return Response.json({ error: dbMessage(error) }, { status: 500 });
+  const taken = (avail.data as { cakes?: Record<string, number> } | null)?.cakes ?? {}; // sold + held, per cake id
+  return Response.json({ cakes: data, taken, me: g.email }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(req: Request) {
+  const g = await guard(req);
+  if ("res" in g) return g.res;
+  const parsed = CakeInput.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: firstIssue(parsed.error) }, { status: 400 });
+
+  const sb = db();
+  // New id = one past the largest. Ids are never reused, because old carts may still hold them.
+  const { data: top, error: e1 } = await sb.from("cakes").select("id").order("id", { ascending: false }).limit(1).maybeSingle();
+  if (e1) return Response.json({ error: dbMessage(e1) }, { status: 500 });
+  const id = (top?.id ?? -1) + 1;
+
+  const { data, error } = await sb
+    .from("cakes")
+    .insert({ ...parsed.data, id, updated_by: g.email })
+    .select("*")
+    .single();
+  if (error) return Response.json({ error: dbMessage(error) }, { status: 400 });
+  forgetCakes();
+  return Response.json({ cake: data });
+}
