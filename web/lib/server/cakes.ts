@@ -65,16 +65,16 @@ export const forgetCakes = () => { kept = null; };
 // The launch menu, used only when Supabase is not set up (local work) or cannot be reached.
 const FALLBACK: Cake[] = [
   { id: 0, slug: "red-velvet", name: "Red Velvet Cake", sizes: [15, 21], price15: 89800, price21: 139800, photo: "cake-1.webp", gallery: ["cake-1-2.webp", "cake-1-3.webp"], code: "2710030" },
-  { id: 1, slug: "oreo-cheese", name: "Oreo Cheese Cake", sizes: [21], price15: 89800, price21: 139800, photo: "cake-2.webp", gallery: ["cake-2-2.webp", "cake-2-3.webp"] },
-  { id: 2, slug: "strawberry", name: "Strawberry Cake", sizes: [15, 21], price15: 89800, price21: 129800, photo: "cake-3.webp", gallery: ["cake-3-2.webp", "cake-3-3.webp"] },
-  { id: 3, slug: "rich-cheese", name: "Rich Cheese Cake", sizes: [21], price15: 89800, price21: 139800, photo: "cake-4.webp", gallery: ["cake-4-2.webp", "cake-4-3.webp"] },
-  { id: 4, slug: "matilda", name: "Matilda Cake", sizes: [15], price15: 89800, price21: 99800, photo: "cake-5.webp", gallery: ["cake-5-2.webp", "cake-5-3.webp"] },
-  { id: 5, slug: "oreo", name: "Oreo Cake", sizes: [15, 21], price15: 89800, price21: 139800, photo: "cake-6.webp", gallery: ["cake-6-2.webp", "cake-6-3.webp"] },
+  { id: 1, slug: "oreo-cheese", name: "Oreo Cheese Cake", sizes: [21], price15: 89800, price21: 139800, photo: "cake-2.webp", gallery: ["cake-2-2.webp", "cake-2-3.webp"], code: "2710034" },
+  { id: 2, slug: "strawberry", name: "Strawberry Cake", sizes: [15, 21], price15: 84800, price21: 139800, photo: "cake-3.webp", gallery: ["cake-3-2.webp", "cake-3-3.webp"], code: "2710026" },
+  { id: 3, slug: "rich-cheese", name: "Rich Cheese Cake", sizes: [21], price15: 89800, price21: 139800, photo: "cake-4.webp", gallery: ["cake-4-2.webp", "cake-4-3.webp"], code: "2710022" },
+  { id: 4, slug: "matilda", name: "Matilda Cake", sizes: [15], price15: 69800, price21: 99800, photo: "cake-5.webp", gallery: ["cake-5-2.webp", "cake-5-3.webp"], code: "2710016" },
+  { id: 5, slug: "oreo", name: "Oreo Cake", sizes: [15, 21], price15: 79800, price21: 129800, photo: "cake-6.webp", gallery: ["cake-6-2.webp", "cake-6-3.webp"], code: "2710018" },
   {
-    id: 6, slug: "real-tiramisu", name: "Real Tiramisu Cake", sizes: [15, 21], price15: 89800, price21: 119800, photo: "cake-7.webp", gallery: ["cake-7-2.webp", "cake-7-3.webp"],
+    id: 6, slug: "real-tiramisu", name: "Real Tiramisu Cake", sizes: [15, 21], price15: 79800, price21: 129800, photo: "cake-7.webp", gallery: ["cake-7-2.webp", "cake-7-3.webp"], code: "2710002",
     feature: "Какаоны нунтгаар бүрсэн, зөөлөн маскарпоне кремтэй сонгодог тирамису бялуу. Кофены анхилуун амттай баярын ширээний сонголт.",
     featureEn: "A classic tiramisu with soft mascarpone cream under a dusting of cocoa — a coffee-scented pick for the holiday table.",
   },
-  { id: 7, slug: "gangnam-passion", name: "Gangnam Passion Cake", sizes: [21], price15: 89800, price21: 109800, photo: "cake-8.webp", gallery: ["cake-8-2.webp", "cake-8-3.webp"] },
-  { id: 8, slug: "choco-blue-velvet", name: "Choco Blue Velvet", sizes: [15, 21], price15: 89800, price21: 139800, photo: "cake-9.webp", gallery: ["cake-9-2.webp", "cake-9-3.webp"] },
+  { id: 7, slug: "gangnam-passion", name: "Gangnam Passion Cake", sizes: [21], price15: 89800, price21: 119800, photo: "cake-8.webp", gallery: ["cake-8-2.webp", "cake-8-3.webp"], code: "2710006" },
+  { id: 8, slug: "choco-blue-velvet", name: "Choco Blue Velvet", sizes: [15, 21], price15: 89800, price21: 139800, photo: "cake-9.webp", gallery: ["cake-9-2.webp", "cake-9-3.webp"], code: "2710040" },
 ];

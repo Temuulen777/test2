@@ -1,12 +1,10 @@
 "use client";
 // Small pieces shared by the cake list, product page and cart.
 import Link from "next/link";
-import { cartKey, defaultSize, photoUrl, priceOf, slicesOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
-import { useCart } from "@/lib/store";
+import { photoUrl, priceOf, slicesOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
 import { useLang } from "./lang";
-import { useToast } from "./toast";
 import { useAvailability } from "./availability";
-import { CartIcon, FlameIcon } from "./icons";
+import { FlameIcon } from "./icons";
 
 export const Slices = ({ n }: { n: number }) => (
   <span className="cake__slices"><img src="/assets/slice.svg" alt="" width={13} height={11.375} />{n}</span>
@@ -39,28 +37,6 @@ export function CakeBadge({ cake }: { cake: Cake }) {
   return soldOut(cake.id) ? <span className="hot-badge sold-badge">{t("Дууссан")}</span> : <HotBadge />;
 }
 
-/** "САГСЛАХ" that slides up over a cake photo: adds one cake without opening its page */
-export function QuickAdd({ cake }: { cake: Cake }) {
-  const { t } = useLang();
-  const { add } = useCart();
-  const toast = useToast();
-  const { soldOut } = useAvailability();
-  if (soldOut(cake.id)) return null;
-  return (
-    <button className="quick-add" type="button" aria-label={t(`${cake.name} сагслах`)}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const size = defaultSize(cake);
-        add(cartKey(cake.id, size));
-        toast(t(`${cake.name} ${size} см · 1ш сагсанд нэмэгдлээ`));
-      }}>
-      <CartIcon size={22} />
-      {t("САГСЛАХ")}
-    </button>
-  );
-}
-
 export function CakeCard({ cake }: { cake: Cake }) {
   const { href } = useLang();
   const { soldOut } = useAvailability();
@@ -70,7 +46,6 @@ export function CakeCard({ cake }: { cake: Cake }) {
         <span className="cake__image">
           <img className="cake__photo" src={photoUrl(cake)} srcSet={srcSetOf(cake.photo)} sizes="(min-width: 820px) 300px, 50vw" alt={cake.name} width={225} height={344} loading="lazy" />
           <CakeBadge cake={cake} />
-          <QuickAdd cake={cake} />
         </span>
         <span className="cake__text">
           <span className="cake__name">{cake.name}</span>

@@ -9,7 +9,7 @@ import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
 import { cameFromSite } from "./chrome";
-import { CakeBadge, Chips, QuickAdd, SizePrice, sizeLabel } from "./cake-bits";
+import { CakeBadge, Chips, SizePrice, sizeLabel } from "./cake-bits";
 import { useAvailability } from "./availability";
 import { DateTimeChips } from "./pickup";
 import { CartSheet } from "./cart-sheet";
@@ -174,7 +174,7 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
           <button className="qty__btn" type="button" aria-label={t("Нэмэх")} disabled={qty >= max} onClick={() => setQty(Math.min(max, qty + 1))}>+</button>
         </div>
         <button className="product__add" type="button" disabled={sold || !open}
-          onClick={() => { addToCart(); toast(t(`${cake.name} ${size} см · ${qty}ш сагсанд нэмэгдлээ`)); }}>
+          onClick={() => { addToCart(); toast(t(`${cake.name} ${size} см · ${qty}ш сагсанд нэмэгдлээ`), "ok"); }}>
           <CartIcon />
           {t("САГСЛАХ")}
         </button>
@@ -201,7 +201,6 @@ export function Similar({ cake, cakes }: { cake: Cake; cakes: Cake[] }) {
             <span className="similar__photo">
               <img src={photoUrl(c)} srcSet={srcSetOf(c.photo)} sizes="(min-width: 820px) 220px, 50vw" alt={c.name} width={225} height={344} loading="lazy" />
               <CakeBadge cake={c} />
-              <QuickAdd cake={c} />
             </span>
             <span className="similar__name">{c.name}</span>
             <SizePrice cake={c} />

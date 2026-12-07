@@ -2,6 +2,16 @@
 // t("Сагс") gives "Cart" in English and "Сагс" in Mongolian.
 
 export const EN: Record<string, string> = {
+  "Сагс харах": "View cart",
+  "Банкны апп нээгдэхгүй байж магадгүй": "Your bank app may not open here",
+  "Та Facebook/Instagram доторх хөтөч ашиглаж байна. Төлбөрөө банкны аппаар хийхийн тулд Safari-д нээнэ үү (баруун дээд ••• → «Open in external browser»).": "You are in the Facebook/Instagram browser. To pay with your bank app, open this page in Safari (top right ••• → “Open in external browser”).",
+  "Та Facebook/Instagram доторх хөтөч ашиглаж байна. Төлбөрөө банкны аппаар хийхийн тулд Chrome эсвэл өөр хөтөч дээр нээнэ үү.": "You are in the Facebook/Instagram browser. To pay with your bank app, open this page in Chrome or another browser.",
+  "Safari-д нээх": "Open in Safari",
+  "Chrome-д нээх": "Open in Chrome",
+  "Линк хуулах": "Copy link",
+  "Сагс тань хамт шилжинэ.": "Your cart comes along.",
+  "Линк хуулагдлаа. Safari эсвэл Chrome-д буулгаж нээнэ үү": "Link copied. Paste it into Safari or Chrome",
+  "Энэ линкийг хуулаад хөтөч дээрээ нээнэ үү": "Copy this link and open it in your browser",
   // Titles
   "Coffee Namu — Шинэ жилийн бялуу": "Coffee Namu — New Year Cakes",
   "Coffee Namu — Бялуу": "Coffee Namu — Cakes",

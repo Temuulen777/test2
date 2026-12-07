@@ -1385,6 +1385,89 @@ html.festive {
 
 .toast[hidden] { display: none; }
 
+/* Green bar that slides down from the top when a cake goes into the cart */
+.notif-wrap {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 60; /* above the nav (30) and the New Year switch (40) */
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.notif {
+  pointer-events: auto;
+  width: min(100%, 560px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 14px;
+  background: #15803d;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: 0 12px 30px rgba(20, 110, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  animation: notif-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.notif.is-out { animation: notif-out 0.28s ease-in forwards; }
+.notif__check {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #15803d;
+}
+.notif__text { flex: 1; min-width: 0; }
+.notif__link {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.notif__link:hover { background: rgba(255, 255, 255, 0.32); }
+.notif__close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.notif__close:hover { opacity: 1; background: rgba(255, 255, 255, 0.15); }
+.notif__link:focus-visible, .notif__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes notif-in {
+  from { opacity: 0; transform: translateY(-120%) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes notif-out {
+  to { opacity: 0; transform: translateY(-120%) scale(0.96); }
+}
+html.dark .notif { background: #166534; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+@media (prefers-reduced-motion: reduce) {
+  .notif { animation: none; }
+  .notif.is-out { animation: none; opacity: 0; }
+}
+
 @media (max-width: 360px) {
   .product__add svg { display: none; }
 }
@@ -1392,51 +1475,7 @@ html.festive {
 /* The theme switch would cover the share button on the product page */
 .product-open .theme-toggle { display: none; }
 
-/* "САГСЛАХ" over a cake photo: slides up when the cursor is on the card */
 .cake__image { position: relative; }
-
-.quick-add {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 4%;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-radius: 10px;
-  background: #18181b;
-  color: var(--gray-000);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s;
-}
-
-.quick-add:hover { background: #000; }
-
-.cake:hover .quick-add,
-.similar__card:hover .quick-add,
-.quick-add:focus-visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* Touch screens have no cursor: keep the button hidden there, tapping opens the cake */
-@media (hover: none) {
-  .quick-add { display: none; }
-}
-
-@media (max-width: 599px) {
-  .quick-add { height: 38px; font-size: 13px; gap: 6px; }
-  .quick-add svg { width: 18px; height: 18px; }
-}
 
 /* Leave room for the snow pile at the very bottom of the product page */
 .festive .similar { padding-bottom: 80px; }
@@ -1458,6 +1497,7 @@ html { scroll-behavior: smooth; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glass-nav__links a, .glass-nav__icon { transform: none !important; }
   html { scroll-behavior: auto; }
   .reveal-on .rv { opacity: 1; transform: none; transition: none; }
 }
@@ -1827,10 +1867,23 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-.glass-nav__links a:hover { background: rgba(255, 255, 255, 0.55); }
+/* Under the pointer: a clear glass bubble that lifts a little (mouse only, not on touch) */
+@media (hover: hover) {
+  .glass-nav__links a:hover:not([aria-current="page"]) {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(30, 45, 70, 0.14), inset 0 1px 0 #fff;
+    transform: translateY(-1px);
+  }
+  .glass-nav__icon:hover {
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(30, 45, 70, 0.16), inset 0 1px 0 #fff;
+    transform: translateY(-1px);
+  }
+}
+.glass-nav__links a:focus-visible, .glass-nav__icon:focus-visible { outline: 2px solid var(--gray-900); outline-offset: 2px; }
 
 /* Current page: a brighter glass bubble */
 .glass-nav__links a[aria-current="page"] {
@@ -1877,10 +1930,8 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
   background: rgba(255, 255, 255, 0.45);
   color: var(--gray-900);
   cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-
-.glass-nav__icon:hover { background: rgba(255, 255, 255, 0.8); }
 
 .glass-nav__icon[aria-current="page"] {
   background: rgba(255, 255, 255, 0.95);
@@ -1902,7 +1953,7 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
   height: 8px;
   border: 2px solid #fff;
   border-radius: 9999px;
-  background: #1f9d55;
+  background: #15803d;
 }
 
 .glass-nav__dot[hidden] { display: none; }
@@ -2654,6 +2705,18 @@ html.dark .hero__nav { background: rgba(30, 34, 41, 0.75); border-color: rgba(25
   .hero__tag { min-width: 230px; padding: 10px 18px; }
 }
 
+/* Phones: "pre-order has started" above the cakes, the two buttons right under the cake name,
+   then the headline and the rest. hero__text lets its children join the column so they can be reordered. */
+@media (max-width: 899px) {
+  .hero__inner { display: flex; flex-direction: column; align-items: center; }
+  .hero__text { display: contents; }
+  .hero__eyebrow { order: -3; }
+  .hero__stage { order: -2; align-self: stretch; margin-bottom: 30px; }
+  .hero__cta { order: -1; width: 100%; max-width: 420px; margin-bottom: 8px; }
+  .hero__cta .hero__btn { flex: 1 1 auto; justify-content: center; }
+  .hero__title { margin-top: 20px; }
+}
+
 @media (max-width: 420px) {
   .hero__stage { height: 420px; }
   .hero__card { --w: 180px; }
@@ -2802,8 +2865,14 @@ html.dark .checkout-bar {
 }
 html.dark .hero__card-float { background: rgba(30, 34, 41, 0.7); border-color: rgba(255, 255, 255, 0.1); }
 html.dark .hero__countdown-grid span { background: rgba(255, 255, 255, 0.06); }
-html.dark .glass-nav__links a:hover, html.dark .glass-nav__icon { background: rgba(255, 255, 255, 0.07); }
-html.dark .glass-nav__icon:hover { background: rgba(255, 255, 255, 0.14); }
+html.dark .glass-nav__icon { background: rgba(255, 255, 255, 0.07); }
+@media (hover: hover) {
+  html.dark .glass-nav__links a:hover:not([aria-current="page"]), html.dark .glass-nav__icon:hover {
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+}
+html.dark .glass-nav__links a:focus-visible, html.dark .glass-nav__icon:focus-visible { outline-color: #fff; }
 html.dark .glass-nav__links a[aria-current="page"], html.dark .glass-nav__icon[aria-current="page"] {
   background: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -2839,8 +2908,7 @@ html.dark .product__desc, html.dark .hero__lead, html.dark .branch-card__desc { 
 
 /* Dark buttons become light ones (the New Year red stays red) */
 html.dark:not(.festive) .summary__order, html.dark:not(.festive) .customer-form__save,
-html.dark .quick-add, html.dark .hot-badge { background: #eceff3; color: #17191d; }
-html.dark .quick-add:hover { background: #fff; }
+html.dark .hot-badge { background: #eceff3; color: #17191d; }
 html.dark .settings__seg button[aria-checked="true"] { background: #3a3f47; color: #fff; }
 
 /* Dark line icons and the black logo flip to light */
@@ -2871,3 +2939,26 @@ html.dark.festive .time-field__icon { color: #fff; }
 .product__add:disabled, .product__order:disabled { opacity: 0.35; cursor: not-allowed; }
 .summary__warn { margin: 12px 0 0; padding: 10px 12px 10px 28px; border-radius: 8px; background: #b5232f14; color: #b5232f; font-size: 14px; line-height: 1.4; }
 html.dark .summary__warn, html.dark .product__note--bad, html.dark .chip__note { color: #ff7b85; }
+
+/* Facebook / Instagram in-app browser: open the cart in the phone's own browser */
+.inapp { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: #f3b23a1f; border: 1px solid #f3b23a66; font-size: 14px; line-height: 1.45; }
+.inapp b { display: block; margin-bottom: 4px; }
+.inapp p { margin: 0 0 10px; }
+.inapp small { display: block; margin-top: 8px; opacity: .7; }
+.inapp__btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.inapp__btn { flex: 1 1 auto; min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.inapp__btn--main { background: #1f1f1f; border-color: #1f1f1f; color: #fff; }
+html.dark .inapp__btn--main { background: #fff; border-color: #fff; color: #1f1f1f; }
+
+/* New Year mode: the nav lights up red under the pointer */
+@media (hover: hover) {
+  html.festive .glass-nav__links a:hover:not([aria-current="page"]),
+  html.festive .glass-nav__icon:hover {
+    background: #c8102e;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(200, 16, 46, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  html.festive .glass-nav__icon:hover svg { color: #fff; }
+  html.festive .glass-nav__icon:hover .glass-nav__badge { background: #fff; color: #c8102e; }
+  html.festive .glass-nav__icon:hover .glass-nav__dot { border-color: #c8102e; }
+}

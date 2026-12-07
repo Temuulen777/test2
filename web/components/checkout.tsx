@@ -10,8 +10,10 @@ import { useOpenCustomer } from "./chrome";
 import { useCartLines } from "./cart-sheet";
 import { useAvailability } from "./availability";
 import { Calendar, Clock, Pin, TrashIcon } from "./icons";
+import { InAppNotice, useCarry } from "./in-app";
 
 export function Checkout() {
+  useCarry(); // a cart brought over from the Facebook/Instagram browser
   const { lang, t, href } = useLang();
   const toast = useToast();
   const openCustomer = useOpenCustomer();
@@ -109,6 +111,7 @@ export function Checkout() {
             <b>{customer ? `${customer.name} · ${customer.phone}` : t("Нэр, утасны дугаараа оруулна уу")}</b>
             <em>{t(customer ? "Засах" : "Нэмэх")}</em>
           </button>
+          {lines.length > 0 && <InAppNotice />}
           {problems.length > 0 && (
             <ul className="summary__warn" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
           )}

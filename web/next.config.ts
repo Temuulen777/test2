@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     return [
       // The site lives under /mn and /en; the bare address opens the Mongolian site
       { source: "/", missing: [{ type: "host", value: ADMIN_HOST }], destination: "/mn", permanent: false },
+      // Short address for the design system page
+      { source: "/styleguide", missing: [{ type: "host", value: ADMIN_HOST }], destination: "/mn/styleguide", permanent: false },
       // The admin has its own address
       { source: "/admin", has: [{ type: "host", value: "(www\\.)?nomadd\\.space" }], destination: `https://${ADMIN_HOST}/`, permanent: false },
       // …and shows nothing of the shop
