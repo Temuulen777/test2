@@ -37,18 +37,18 @@ export const tugrik = (n: number) => money(n) + "₮";
 export type Branch = { id: string; name: string; floor: string; desc: string; address: string; map?: string };
 
 export const branches: Record<string, Branch> = {
-  1: { id: "1", name: "IC Tower", floor: "2 давхарт", desc: "Буянгийн зам дагуу", address: "СБД, 1-р хороо, IC Tower, 2 давхарт" },
-  2: { id: "2", name: "Central Tower", floor: "2 давхарт", desc: "Талбайн хажууд", address: "СБД, 8-р хороо, Central Tower, 2 давхарт" },
-  3: { id: "3", name: "Gerlug vista", floor: "58/7", desc: "Хан-Уул Имартын хажууд", address: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр" },
-  4: { id: "4", name: "Altan Joloo Tower", floor: "1 давхарт", desc: "Циркийн хойно", address: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт" },
-  5: { id: "5", name: "Tara Center", floor: "2 давхарт", desc: "Рапит хотхоны зүүн талд", address: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт" },
-  6: { id: "6", name: "Хуримын ордон", floor: "", desc: "Хуримын ордон", address: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", map: "https://maps.app.goo.gl/U7fZfX9SxWM3pXbH8" },
-  7: { id: "7", name: "Sila Center", floor: "", desc: "Sila Center", address: "ХУД, 19-р хороо, Sila Center, 2 давхарт" },
-  8: { id: "8", name: "Silk Bazaar", floor: "", desc: "", address: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар" },
+  1: { id: "1", name: "IC Tower", floor: "", desc: "СБД, 1-р хороо, IC Tower, 2 давхарт", address: "СБД, 1-р хороо, IC Tower, 2 давхарт" },
+  2: { id: "2", name: "Central Tower", floor: "", desc: "СБД, 8-р хороо, Central Tower, 2 давхарт", address: "СБД, 8-р хороо, Central Tower, 2 давхарт" },
+  3: { id: "3", name: "Gerlug Vista", floor: "", desc: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр", address: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр" },
+  4: { id: "4", name: "Altan Joloo Tower", floor: "", desc: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт", address: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт" },
+  5: { id: "5", name: "Tara Center", floor: "", desc: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт", address: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт" },
+  6: { id: "6", name: "Хуримын ордон", floor: "", desc: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", address: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", map: "https://maps.app.goo.gl/U7fZfX9SxWM3pXbH8" },
+  7: { id: "7", name: "Sila Centre", floor: "", desc: "ХУД, 19-р хороо, Sila Centre, 2 давхарт", address: "ХУД, 19-р хороо, Sila Centre, 2 давхарт" },
+  8: { id: "8", name: "Silk Road", floor: "", desc: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар", address: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар" },
 };
 
 // Display order (same as the shop's product page)
-export const branchOrder = ["1", "2", "6", "4", "7", "8", "5", "3"];
+export const branchOrder = ["1", "2", "3", "4", "6", "7", "8", "5"];
 export const isBranch = (id: unknown): id is string => typeof id === "string" && id in branches;
 
 // Google Maps: exact share link when the shop gave one, otherwise a search by name
