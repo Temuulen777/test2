@@ -31,8 +31,11 @@ const CORE = [
 ] as const;
 
 const ACCENT: [string, string, string][] = [
-  ["Бэх товч", "#18181b", "ЗАХИАЛАХ, САГСЛАХ, «Эрэлттэй» тэмдэг. Энгийн горимын гол үйлдэл."],
-  ["Шинэ жилийн улаан", "#c8102e", "Шинэ жилийн горимын гол товч, сагсны тоо, цэсний hover. ≈10%-иас бүү хэтрүүл."],
+  ["Бэх товч", "#18181b", "ЗАХИАЛАХ. Энгийн горимын гол үйлдэл (брэнд: үндсэн хар)."],
+  ["namu blue", "#385e83", "Брэнд бук · туслах өнгө. Шинэ жилийн горимын гол товч, цэсний идэвхтэй дүрс, hover, тоолуурын цэг."],
+  ["namu beige", "#e4c6a3", "Брэнд бук · туслах өнгө. Дулаан онцлол, 20% тунгалагаар дэвсгэр хэсэгт."],
+  ["namu green", "#8da597", "Брэнд бук · туслах өнгө. «Сагсанд нэмэгдлээ» мэдэгдэл, хадгалсан цэг."],
+  ["Accent", "#d8747a", "Брэнд бук · онцлох өнгө. «Эрэлттэй» (Best seller) тэмдэг, «нээлттэй» цэг. Бичиг нь хар."],
   ["Алдаа", "#b5232f", "«Энэ цаг дүүрсэн» гэх мэт сануулга. Dark: #ff7b85."],
   ["Анхааруулга", "#b26a00", "«N ширхэг үлдсэн» тэмдэглэл."],
   ["Мэдэгдэл", "#f3b23a", "Facebook/Instagram хөтчийн анхааруулга. 12% дэвсгэр, 40% хүрээ."],
@@ -56,8 +59,8 @@ const SEMANTIC: [string, string, string, string, string][] = [
   ["Шугам", "#efefef", "#efefef", "#2c3037", "#2c3037"],
   ["Туслах бичиг", "#727272", "#727272", "#9ba4af", "#9ba4af"],
   ["Үндсэн бичиг", "#222222", "#222222", "#eceff3", "#eceff3"],
-  ["Гол товч", "#18181b", "#c8102e", "#eceff3", "#c8102e"],
-  ["Цэсний hover", "#ffffff", "#c8102e", "rgba(255,255,255,.18)", "#c8102e"],
+  ["Гол товч", "#18181b", "#385e83", "#eceff3", "#385e83"],
+  ["Цэсний hover", "#ffffff", "#385e83", "rgba(255,255,255,.18)", "#385e83"],
 ];
 
 const SCALE: [number, string][] = [
@@ -100,7 +103,7 @@ const SHADOWS: [string, string, string][] = [
   ["Toast", "Доод мессеж", "0 4px 16px rgba(0,0,0,.15)"],
   ["Сагсны товч", "Баруун доод дугуй товч", "0 4px 12px rgba(0,0,0,.15)"],
   ["Горимын товч", "«🎄 Шинэ жил» шилжүүлэгч", "0 2px 8px rgba(0,0,0,.08)"],
-  ["Улаан туяа", "Нүүрний гол товчны hover", "0 16px 36px rgba(200,16,46,.45)"],
+  ["Хөх туяа", "Нүүрний гол товчны hover", "0 16px 36px rgba(56,94,131,.45)"],
 ];
 
 const SVG_ICONS = ["pin", "calendar", "clock", "slice", "chevron", "chevron-down", "close", "close-small", "plus", "minus", "minus-active", "basket"];
@@ -133,8 +136,8 @@ const MOTIONS: Motion[] = [
   { name: "Glow Drift", slug: "hero-drift", kind: "Macro", trig: ["Орчин"], purp: "Орчин", desc: "Нүүрний дулаан гэрэл аажим хөвнө.", where: ".hero__glow", cfg: "18s · ease-in-out · infinite alternate", reduced: "Зогсоно" },
   { name: "Scroll Cue", slug: "hero-scroll", kind: "Macro", trig: ["Орчин"], purp: "Орчин", desc: "«Доош гүйлгэ» заагч.", where: ".hero__scroll span", cfg: "1.8s · ease-in-out · infinite", reduced: "Зогсоно" },
   { name: "Cart Bump", slug: "bump", kind: "Micro", trig: ["Дарах"], purp: "Дарах хариу", desc: "Сагсанд нэмэхэд сагсны товч нэг цохилно.", where: ".cart-button.bump · .product__cart.bump", cfg: "scale 1 → 1.18 → 1 · 0.35s ease", reduced: "Хэвээр (маш богино)" },
-  { name: "Nav Lift", slug: "nav-lift", kind: "Micro", trig: ["Hover"], purp: "Hover", desc: "Цэсний холбоос тод бөмбөлөг болж 1px өргөгдөнө; Шинэ жилд улаан.", where: ".glass-nav__links a · .glass-nav__icon", cfg: "translateY(-1px) · background, box-shadow 0.2s", reduced: "Өргөгдөхгүй, өнгө солигдоно", note: "Зөвхөн (hover: hover) төхөөрөмжид." },
-  { name: "Hero Button Glow", slug: "hero-btn", kind: "Micro", trig: ["Hover"], purp: "Hover", desc: "Гол товч улаан туяатай болж, сум 3px доош.", where: ".hero__btn--primary", cfg: "transform, box-shadow 0.25s ease-out-expo · svg 0.3s", reduced: "Хэвээр" },
+  { name: "Nav Lift", slug: "nav-lift", kind: "Micro", trig: ["Hover"], purp: "Hover", desc: "Цэсний дүрс тод бөмбөлөг болж 1px өргөгдөнө; Шинэ жилд namu blue.", where: ".glass-nav__links a · .glass-nav__icon", cfg: "translateY(-1px) · background, box-shadow 0.2s", reduced: "Өргөгдөхгүй, өнгө солигдоно", note: "Зөвхөн (hover: hover) төхөөрөмжид." },
+  { name: "Hero Button Glow", slug: "hero-btn", kind: "Micro", trig: ["Hover"], purp: "Hover", desc: "Гол товч namu blue туяатай болж, сум 3px доош.", where: ".hero__btn--primary", cfg: "transform, box-shadow 0.25s ease-out-expo · svg 0.3s", reduced: "Хэвээр" },
   { name: "Branch Card Hover", slug: "branch-card", kind: "Micro", trig: ["Hover"], purp: "Hover", desc: "Салбарын картын хүрээ, сүүдэр тодорно.", where: ".branch-card", cfg: "border-color 0.2s · box-shadow, transform 0.3s", reduced: "Хэвээр" },
   { name: "Live Dot", slug: "hero-pulse", kind: "Micro", trig: ["Орчин"], purp: "Орчин", desc: "«Захиалга нээлттэй» цэг долгионтой.", where: ".hero__eyebrow-dot::after", cfg: "1.8s · ease-out · infinite", reduced: "Зогсоно" },
   { name: "Accent Shine", slug: "hero-shine", kind: "Micro", trig: ["Орчин"], purp: "Орчин", desc: "Онцлох үгэн дээгүүр гялбаа гүйнэ.", where: ".hero__accent", cfg: "5s · linear · infinite", reduced: "Зогсоно" },
@@ -244,7 +247,7 @@ export function Styleguide() {
           <Section id="principles" n={1} title="Зарчим">
             <div className="sg-grid sg-grid--4">
               {[
-                ["Нэг бэх, нэг баяр", "Суурь нь цагаан ба бэх (#222). Шинэ жилийн горимд ганц улаан онцлол нэмэгдэнэ: товч, тоо, hover."],
+                ["Брэндийн өнгө", "Брэнд бук: хар, цагаан үндсэн; namu blue, beige, green туслах; #D8747A зөвхөн онцлоход (Best seller)."],
                 ["Шил ба гэрэл", "Цэс, доод мөр нь бүдгэрүүлсэн шил: тунгалаг цагаан градиент, тод дээд ирмэг, зөөлөн хөвөх сүүдэр."],
                 ["Утсанд эхэлнэ", "393px-ийн Figma фрэймээс эхэлж, 820px-ээс өргөсгөнө. Товч ≥ 40px, нэг гараар захиална."],
                 ["Тайван хөдөлгөөн", "Нэг муруй: ease-out-expo. Хурдан эхэлж зөөлөн зогсоно. prefers-reduced-motion-д бүгд зогсоно."],

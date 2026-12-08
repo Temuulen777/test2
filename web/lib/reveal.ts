@@ -3,7 +3,7 @@
 const REVEAL = [
   ".title", ".branch",
   ".home__header", ".pickup-wrap", ".cake",
-  ".product__gallery", ".product__details > *",
+  ".product__gallery", ".product__details > :not(.product__actions)", // the buy bar is pinned, it does not rise
   ".paylater__card", ".similar__title", ".similar__card",
   ".checkout__title", ".checkout__items", ".summary",
   ".footer__inner > *",

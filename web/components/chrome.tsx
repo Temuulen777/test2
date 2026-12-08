@@ -8,7 +8,7 @@ import { useCart, useCustomer, useFlag } from "@/lib/store";
 import { createSnow } from "@/lib/snow";
 import { startReveal } from "@/lib/reveal";
 import { useLang } from "./lang";
-import { BackIcon, BagIcon, GearIcon, PersonIcon } from "./icons";
+import { BackIcon, BagIcon, CakeIcon, GearIcon, HomeIcon, LocationIcon, PersonIcon } from "./icons";
 
 // ---- Customer dialog: open it from anywhere (the checkout asks for it) ----
 const CustomerContext = createContext<() => void>(() => {});
@@ -76,9 +76,9 @@ function GlassNav({ onCustomer }: { onCustomer: () => void }) {
   return (
     <nav className="glass-nav" aria-label={t("Үндсэн цэс")}>
       <div className="glass-nav__links">
-        <Link href={href("/")} aria-current={here("/")}>{t("Нүүр")}</Link>
-        <Link href={href("/cakes")} aria-current={here("/cakes")}>{t("Бялуу")}</Link>
-        <Link href={href("/locations")} aria-current={here("/locations")}>{t("Байршил")}</Link>
+        <Link href={href("/")} aria-current={here("/")}><HomeIcon size={20} /><span>{t("Нүүр")}</span></Link>
+        <Link href={href("/cakes")} aria-current={here("/cakes")}><CakeIcon size={20} /><span>{t("Бялуу")}</span></Link>
+        <Link href={href("/locations")} aria-current={here("/locations")}><LocationIcon size={20} /><span>{t("Байршил")}</span></Link>
       </div>
       <div className="glass-nav__end">
         <Link className="glass-nav__icon" href={href("/cart")} aria-label={t("Сагс")} title={t("Сагс")} aria-current={here("/cart")}>

@@ -2,6 +2,25 @@
 // t("Сагс") gives "Cart" in English and "Сагс" in Mongolian.
 
 export const EN: Record<string, string> = {
+  "Pocket-оор төлнө үү": "Pay with Pocket",
+  "Pocket апп-аар төлөх": "Pay in the Pocket app",
+  "Эсвэл Pocket аппаараа QR кодыг уншуулна уу": "Or scan the QR code with the Pocket app",
+  "Төлбөр баталгаажмагц энэ хуудас өөрөө шинэчлэгдэнэ.": "This page updates by itself once the payment is confirmed.",
+  "100,000₮-өөс дээш захиалгад": "For orders of 100,000₮ and up",
+  "Pocket-оор төлөх боломж удахгүй нэмэгдэнэ": "Paying with Pocket is coming soon",
+  "Pocket-оор 100,000₮-өөс дээш захиалга төлөх боломжтой": "Pocket can pay orders of 100,000₮ and up",
+  "Pocket-оор 10,000,000₮ хүртэлх захиалга төлөх боломжтой": "Pocket can pay orders up to 10,000,000₮",
+  "Pocket хариу өгсөнгүй. Дахин оролдох эсвэл QPay-ээр төлнө үү": "Pocket did not answer. Try again or pay with QPay",
+  "🎄 12-р сарын 30, 31-нд авах шинэ жилийн бялууны урьдчилсан захиалга эхэллээ. Хүргэлтгүй тул өөрт ойр салбараасаа очиж авна уу.": "🎄 Pre-orders are open for New Year cakes to pick up on Dec 30 and 31. There is no delivery, so pick yours up at the branch nearest you.",
+  "Солих": "Change",
+  "салбар": "branch",
+  "Удахгүй": "Soon",
+  "4 хуваан төлөх": "Pay in 4",
+  "Урьдчилгаагүй хувааж төлөх": "Pay in parts, no down payment",
+  "Хувааж төлөх": "Pay in parts",
+  "Бүх банкны аппаар": "With any bank app",
+  "Төлбөрийн хэлбэр": "Payment method",
+  "Захиалга": "Order",
   "Сагс харах": "View cart",
   "Банкны апп нээгдэхгүй байж магадгүй": "Your bank app may not open here",
   "Та Facebook/Instagram доторх хөтөч ашиглаж байна. Төлбөрөө банкны аппаар хийхийн тулд Safari-д нээнэ үү (баруун дээд ••• → «Open in external browser»).": "You are in the Facebook/Instagram browser. To pay with your bank app, open this page in Safari (top right ••• → “Open in external browser”).",
@@ -61,7 +80,7 @@ export const EN: Record<string, string> = {
   "Холбоо барих": "Contact",
   "Хаяг: СБД 1-р хороо, IC Tower 2 давхарт; СБД 8-р хороо, Central Tower 2 давхарт болон бусад 6 салбар":
     "Address: IC Tower, 2nd floor; Central Tower, 2nd floor and 6 more branches",
-  "Захиалга авах: 12-р сарын 30, 31 · 09:00–17:00": "Pick-up: December 30–31 · 09:00–17:00",
+  "Захиалга авах: 12/30 · 09:00–19:00, 12/31 · 09:00–17:00": "Pick-up: Dec 30 · 09:00–19:00, Dec 31 · 09:00–17:00",
   "Утас:": "Phone:",
 
   // Home page hero

@@ -56,8 +56,8 @@ export function CartSheet({ onClose }: { onClose: () => void }) {
                 </span>
               </button>
               <div className="pickup-card__fields" id="pickup-card-fields" hidden={!editing}>
-                <BranchChips />
                 <DateTimeChips />
+                <BranchChips />
               </div>
             </div>
           </div>

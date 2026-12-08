@@ -19,7 +19,7 @@ html.dark .sg { --sg-soft: rgba(30, 34, 41, 0.72); }
 .sg-mode { padding: 8px 14px; border: 0; border-radius: 9999px; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
 .sg-mode:hover { background: rgba(127, 127, 127, 0.12); }
 .sg-mode[aria-checked="true"] { background: var(--gray-900); color: var(--gray-000); font-weight: 600; }
-html.festive .sg-mode[aria-checked="true"] { background: #c8102e; color: #fff; }
+html.festive .sg-mode[aria-checked="true"] { background: var(--namu-blue); color: #fff; }
 
 .sg-body { display: grid; grid-template-columns: 1fr; gap: 32px; margin-top: 24px; }
 @media (min-width: 960px) { .sg-body { grid-template-columns: 200px 1fr; } }
@@ -28,7 +28,7 @@ html.festive .sg-mode[aria-checked="true"] { background: #c8102e; color: #fff; }
 .sg-toc a { display: flex; gap: 8px; align-items: baseline; padding: 7px 12px; border-radius: 9999px; color: inherit; font-size: 14px; text-decoration: none; white-space: nowrap; transition: background 0.2s; }
 .sg-toc a span { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--sg-muted); }
 .sg-toc a:hover { background: rgba(127, 127, 127, 0.12); }
-html.festive .sg-toc a:hover { background: #c8102e; color: #fff; }
+html.festive .sg-toc a:hover { background: var(--namu-blue); color: #fff; }
 html.festive .sg-toc a:hover span { color: #fff; }
 @media (min-width: 960px) {
   .sg-toc { position: sticky; top: 90px; align-self: start; }
@@ -39,7 +39,7 @@ html.festive .sg-toc a:hover span { color: #fff; }
 .sg-sec { padding: 8px 0 48px; scroll-margin-top: 90px; }
 .sg-sec__h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--sg-line); font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
 .sg-sec__h span { font-size: 14px; font-weight: 600; color: var(--sg-muted); font-variant-numeric: tabular-nums; }
-html.festive .sg-sec__h span { color: #c8102e; }
+html.festive .sg-sec__h span { color: var(--namu-blue); }
 .sg-h3 { margin: 28px 0 12px; font-size: 16px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .sg-note { margin: -4px 0 12px; font-size: 13px; line-height: 1.55; color: var(--sg-muted); }
 .sg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
@@ -100,13 +100,13 @@ html.festive .sg-sec__h span { color: #c8102e; }
 /* Spacing */
 .sg-space__row { display: grid; grid-template-columns: 56px 1fr 40px; gap: 16px; align-items: center; padding: 6px 0; }
 .sg-space__bar { height: 14px; border-radius: 4px; background: var(--gray-900); opacity: 0.85; max-width: 100%; }
-html.festive .sg-space__bar { background: #c8102e; }
+html.festive .sg-space__bar { background: var(--namu-blue); }
 .sg-space__row small { color: var(--sg-muted); font-size: 12px; text-align: right; }
 
 /* Shape, stroke, shadow */
 .sg-radius, .sg-stroke, .sg-shadow { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 .sg-radius span { width: 72px; height: 72px; margin-bottom: 10px; background: var(--gray-900); }
-html.festive .sg-radius span { background: #c8102e; }
+html.festive .sg-radius span { background: var(--namu-blue); }
 .sg-stroke span { height: 56px; margin-bottom: 10px; border-radius: 10px; background: var(--gray-000); }
 .sg-shadow span { height: 72px; margin: 6px 6px 16px; border-radius: 14px; background: var(--gray-000); }
 .sg-radius small, .sg-stroke small, .sg-shadow small { font-size: 12px; line-height: 1.45; color: var(--sg-muted); }
@@ -114,11 +114,11 @@ html.festive .sg-radius span { background: #c8102e; }
 
 .sg-glass-demo { position: relative; overflow: hidden; padding: 48px 16px; border-radius: 18px; }
 .sg-glass-demo__bg { position: absolute; inset: 0; background:
-  radial-gradient(circle at 20% 30%, rgba(200, 16, 46, 0.35), transparent 40%),
+  radial-gradient(circle at 20% 30%, rgba(56, 94, 131, 0.35), transparent 40%),
   radial-gradient(circle at 80% 70%, rgba(255, 196, 104, 0.55), transparent 45%),
   linear-gradient(135deg, #d9e2ec, #b8c6d6); }
 html.dark .sg-glass-demo__bg { background:
-  radial-gradient(circle at 20% 30%, rgba(200, 16, 46, 0.35), transparent 40%),
+  radial-gradient(circle at 20% 30%, rgba(56, 94, 131, 0.35), transparent 40%),
   radial-gradient(circle at 80% 70%, rgba(255, 196, 104, 0.25), transparent 45%),
   linear-gradient(135deg, #1a2029, #0f141a); }
 .glass-nav.sg-glass-nav { position: relative; top: auto; margin: 0 auto; z-index: 1; }
@@ -146,7 +146,7 @@ html.dark .sg-badge-box { background: #22262d; }
 .sg-list__item > div { flex: 1 1 360px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sg-list__item p { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--sg-muted); }
 .sg-list__item a { font-size: 13px; font-weight: 600; color: inherit; white-space: nowrap; }
-html.festive .sg-list__item a { color: #c8102e; }
+html.festive .sg-list__item a { color: var(--namu-blue); }
 
 /* Motion */
 .sg-filters { display: grid; gap: 10px; margin-bottom: 8px; padding: 16px; border: 1px solid var(--sg-line); border-radius: 14px; background: var(--sg-soft); }
@@ -156,7 +156,7 @@ html.festive .sg-list__item a { color: #c8102e; }
 .sg-filters__count { font-size: 14px; gap: 10px !important; }
 .sg-tag { padding: 6px 12px; border: 1px solid var(--sg-line); border-radius: 9999px; background: var(--gray-000); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .sg-tag[aria-pressed="true"] { border-color: var(--gray-900); background: var(--gray-900); color: var(--gray-000); }
-html.festive .sg-tag[aria-pressed="true"] { border-color: #c8102e; background: #c8102e; color: #fff; }
+html.festive .sg-tag[aria-pressed="true"] { border-color: var(--namu-blue); background: var(--namu-blue); color: #fff; }
 .sg-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .sg-motion { padding: 16px; font-size: 13px; }
 .sg-motion header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
@@ -172,18 +172,18 @@ html.festive .sg-tag[aria-pressed="true"] { border-color: #c8102e; background: #
 .sg-play b { margin-top: 10px; font-size: 13px; }
 .sg-play small { font-size: 12px; color: var(--sg-muted); }
 .sg-play__bump { width: 56px; height: 56px; margin-bottom: auto; margin-top: 12px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--gray-900); color: var(--gray-000); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); cursor: pointer; }
-html.festive .sg-play__bump { background: #c8102e; color: #fff; }
+html.festive .sg-play__bump { background: var(--namu-blue); color: #fff; }
 .sg-play__bump.bump { animation: bump 0.35s ease; }
 .sg-play__stage { width: 100%; height: 76px; margin-bottom: auto; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .sg-play__reveal { width: 64px; height: 64px; border-radius: 12px; background: var(--gray-900); opacity: 0; transform: translateY(48px) scale(0.97);
   transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
 .sg-play__reveal.is-in { opacity: 1; transform: none; }
-html.festive .sg-play__reveal { background: #c8102e; }
+html.festive .sg-play__reveal { background: var(--namu-blue); }
 .sg-play__lift { margin: auto 0; padding: 9px 18px; border-radius: 9999px; background: rgba(127, 127, 127, 0.12); font-size: 14px; font-weight: 500; transition: background 0.2s, box-shadow 0.2s, transform 0.2s; cursor: default; }
 .sg-play__lift:hover { background: var(--gray-000); box-shadow: 0 4px 14px rgba(30, 45, 70, 0.16), inset 0 1px 0 #fff; transform: translateY(-1px); }
-html.festive .sg-play__lift:hover { background: #c8102e; color: #fff; }
+html.festive .sg-play__lift:hover { background: var(--namu-blue); color: #fff; }
 .sg-play__float { width: 56px; height: 72px; margin: auto 0; border-radius: 10px; background: var(--gray-900); animation: hero-float 6s ease-in-out infinite; }
-html.festive .sg-play__float { background: #c8102e; }
+html.festive .sg-play__float { background: var(--namu-blue); }
 
 @media (prefers-reduced-motion: reduce) {
   .sg-play__float, .sg-play__bump.bump { animation: none; }

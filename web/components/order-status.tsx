@@ -2,6 +2,7 @@
 // "Thank you" page after BYL: waits for the payment to be confirmed, then empties the cart.
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { branches, money, pickupDates } from "@/lib/catalog";
 import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
@@ -10,6 +11,7 @@ type Order = {
   id: string; status: "pending" | "paid" | "cancelled" | "expired"; total: number;
   branch_id: string; pickup_date: string; pickup_time: string;
   order_items: { cake_name: string; size: number; qty: number }[];
+  pocket?: { qr: string; link: string } | null; // Pocket order still waiting: pay with this
 };
 
 export function OrderStatus() {
@@ -28,7 +30,8 @@ export function OrderStatus() {
       const o = (await res.json()) as Order;
       setOrder(o);
       if (o.status === "paid") setCart({});
-      else if (o.status === "pending" && ++tries < 20) setTimeout(load, 3000); // up to a minute
+      // BYL: up to a minute. Pocket: the customer pays in the app, so keep asking for 15 minutes
+      else if (o.status === "pending" && ++tries < (o.pocket ? 180 : 20)) setTimeout(load, o.pocket ? 5000 : 3000);
     };
     load();
     return () => { stop = true; };
@@ -38,11 +41,12 @@ export function OrderStatus() {
   const title = order === "missing" ? "Захиалга олдсонгүй"
     : !o ? "Ачаалж байна…"
     : o.status === "paid" ? "Захиалга баталгаажлаа. Баярлалаа!"
-    : o.status === "pending" ? "Төлбөрийг шалгаж байна…" : "Төлбөр хийгдээгүй байна";
+    : o.status === "pending" ? (o.pocket ? "Pocket-оор төлнө үү" : "Төлбөрийг шалгаж байна…") : "Төлбөр хийгдээгүй байна";
 
   return (
     <main className="checkout">
       <h1 className="checkout__title">{t(title)}</h1>
+      {o?.pocket && <PocketPay qr={o.pocket.qr} link={o.pocket.link} />}
       {o && (
         <aside className="summary">
           <h2 className="summary__title">{t("Захиалгын мэдээлэл")}</h2>
@@ -60,5 +64,24 @@ export function OrderStatus() {
         {t(o && o.status !== "paid" ? "Сагс руу буцах" : "Бялуу сонгох")}
       </Link></p>
     </main>
+  );
+}
+
+/** Pocket QR to scan from another phone, and a button that opens the Pocket app on this one */
+function PocketPay({ qr, link }: { qr: string; link: string }) {
+  const { t } = useLang();
+  const [svg, setSvg] = useState("");
+  useEffect(() => {
+    let live = true;
+    QRCode.toString(qr, { type: "svg", margin: 0, errorCorrectionLevel: "M" }).then((s) => { if (live) setSvg(s); }).catch(() => {});
+    return () => { live = false; };
+  }, [qr]);
+  return (
+    <section className="pocket-pay" aria-label="Pocket">
+      <a className="pocket-pay__open" href={link}><img src="/assets/pocket.png" alt="" width={22} height={22} />{t("Pocket апп-аар төлөх")}</a>
+      <p>{t("Эсвэл Pocket аппаараа QR кодыг уншуулна уу")}</p>
+      {svg && <div className="pocket-pay__qr" role="img" aria-label="Pocket QR" dangerouslySetInnerHTML={{ __html: svg }} />}
+      <p>{t("Төлбөр баталгаажмагц энэ хуудас өөрөө шинэчлэгдэнэ.")}</p>
+    </section>
   );
 }

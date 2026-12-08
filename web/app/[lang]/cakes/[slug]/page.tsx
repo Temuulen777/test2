@@ -27,10 +27,20 @@ export default async function CakePage({ params }: PageProps<"/[lang]/cakes/[slu
         <div className="product__details">
           <ProductBuy cake={cake}>
             <div className="product__desc">
-              <p>{t("🎄 Шинэ жилийн баярын ширээг тань чимэх Coffee Namu-гийн амтат, дэгжин бялууны 12-р сарын 30, 31-ний өдрүүдийн урьдчилсан захиалга эхэллээ.🎂")}</p>
-              <p>{t("Хүргэлтийн үйлчилгээ байхгүй тул та доорх салбаруудаас өөрт ойр салбараа сонгон, урьдчилсан захиалгаа хийнэ үү.")}</p>
+              <p>{t("🎄 12-р сарын 30, 31-нд авах шинэ жилийн бялууны урьдчилсан захиалга эхэллээ. Хүргэлтгүй тул өөрт ойр салбараасаа очиж авна уу.")}</p>
             </div>
           </ProductBuy>
+
+          <div className="paylater">
+            <div className="paylater__card">
+              <img src="/assets/pocket.png" alt="Pocket" width={48} height={45} />
+              <div><b>{t("Pocket урьдчилгаагүй хувааж төл")}</b><span>{t("Урьдчилгаагүй, шимтгэлгүй 30-90 хоногт 2-6 хувааж төл.")}</span></div>
+            </div>
+            <div className="paylater__card">
+              <img src="/assets/storepay.jpg" alt="StorePay" width={48} height={48} />
+              <div><b>StorePay</b><span>{t("Ашиглан 4 хуваан төлөх боломжтой")}</span></div>
+            </div>
+          </div>
 
           <details className="product__info" open>
             <summary>{t("Дэлгэрэнгүй мэдээлэл")}</summary>
@@ -51,16 +61,6 @@ export default async function CakePage({ params }: PageProps<"/[lang]/cakes/[slu
             </div>
           </details>
 
-          <div className="paylater">
-            <div className="paylater__card">
-              <img src="/assets/pocket.png" alt="Pocket" width={48} height={45} />
-              <div><b>{t("Pocket урьдчилгаагүй хувааж төл")}</b><span>{t("Урьдчилгаагүй, шимтгэлгүй 30-90 хоногт 2-6 хувааж төл.")}</span></div>
-            </div>
-            <div className="paylater__card">
-              <img src="/assets/storepay.jpg" alt="StorePay" width={48} height={48} />
-              <div><b>StorePay</b><span>{t("Ашиглан 4 хуваан төлөх боломжтой")}</span></div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -73,7 +73,7 @@ export default async function CakePage({ params }: PageProps<"/[lang]/cakes/[slu
 // Notes from the shop page: order rules, tip, payment, addresses, phone
 function ShopNotes({ lang }: { lang: Lang }) {
   const t = (s: string) => tr(lang, s);
-  const byNumber = [...branchOrder].sort();
+  const byNumber = [...branchOrder].sort((a, b) => branches[a].no - branches[b].no);
   return (
     <>
       <p>{t("Урьдчилсан захиалгын үед гарч болох эрсдэлээс сэргийлэн доорх бяцхан санамжийг хүргэж байна. Үйлчлүүлэгч та бүхэн доорх мэдээлэлтэй сайтар танилцаж, өөрийн захиалгаа хийнэ үү. Баярлалаа.")}</p>
@@ -93,7 +93,7 @@ function ShopNotes({ lang }: { lang: Lang }) {
       <h3>{t("📍Хаяг, байршил:")}</h3>
       <p className="product__addresses">
         {byNumber.map((id, k) => (
-          <span key={id}>{k > 0 && <br />}{t(`Салбар ${id}: ${branches[id].address}`)}</span>
+          <span key={id}>{k > 0 && <br />}{t(`Салбар ${branches[id].no}: ${branches[id].address}`)}</span>
         ))}
       </p>
       <p><b>{t("☎️ Холбогдох дугаар:")}</b> <a href="tel:77724422">7772-4422</a></p>

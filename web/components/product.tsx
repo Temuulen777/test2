@@ -11,7 +11,7 @@ import { useToast } from "./toast";
 import { cameFromSite } from "./chrome";
 import { CakeBadge, Chips, SizePrice, sizeLabel } from "./cake-bits";
 import { useAvailability } from "./availability";
-import { DateTimeChips } from "./pickup";
+import { BranchChips, DateTimeChips } from "./pickup";
 import { CartSheet } from "./cart-sheet";
 import { CartIcon, ShareIcon } from "./icons";
 
@@ -113,10 +113,9 @@ export function ProductGallery({ cake }: { cake: Cake }) {
   );
 }
 
-/** Title, price, choices, quantity and the two buttons */
+/** Title, price, choices, quantity and the add-to-cart button */
 export function ProductBuy({ cake, children }: { cake: Cake; children?: React.ReactNode }) {
-  const { t, href } = useLang();
-  const router = useRouter();
+  const { t } = useLang();
   const toast = useToast();
   const { add } = useCart();
   const [size, setSize] = useState<Size>(defaultSize(cake));
@@ -165,6 +164,7 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
             options={cake.sizes.map((s) => ({ value: s, label: t(sizeLabel(s)) }))} />
         </div>
         <DateTimeChips />
+        <BranchChips />
       </div>
 
       <div className="product__actions">
@@ -177,9 +177,6 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
           onClick={() => { addToCart(); toast(t(`${cake.name} ${size} см · ${qty}ш сагсанд нэмэгдлээ`), "ok"); }}>
           <CartIcon />
           {t("САГСЛАХ")}
-        </button>
-        <button className="product__order" type="button" disabled={sold || !open} onClick={() => { addToCart(); router.push(href("/cart")); }}>
-          {t("ЗАХИАЛАХ")}
         </button>
       </div>
     </>

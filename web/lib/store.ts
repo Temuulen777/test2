@@ -3,7 +3,7 @@
 // Every hook re-renders when the value changes — in this tab or in another one.
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useCakes } from "@/components/catalog";
-import { branches, isBranch, isPickupDate, isTimeSlot, pickupDates, resolveKey, timeSlots } from "./catalog";
+import { branches, isBranch, isPickupDate, pickupDates, resolveKey, slotOn, slotsOf } from "./catalog";
 import type { Cake, PickupDate, TimeSlot } from "./catalog";
 
 const listeners = new Set<() => void>();
@@ -75,14 +75,14 @@ export function usePickup() {
   const raw = useStored("namu-pickup");
   const p = parse<{ date?: unknown; time?: unknown }>(raw, {});
   const date: PickupDate = isPickupDate(p.date) ? p.date : pickupDates[0].value;
-  const time: TimeSlot = isTimeSlot(p.time) ? p.time : timeSlots[0];
+  const time: TimeSlot = slotOn(date, p.time) ? p.time : slotsOf(date)[0]; // a time the chosen day has
   const setPickup = useCallback(
     (next: { date?: PickupDate; time?: TimeSlot }) => {
       const cur = parse<{ date?: unknown; time?: unknown }>(read("namu-pickup"), {});
-      write("namu-pickup", JSON.stringify({
-        date: next.date ?? (isPickupDate(cur.date) ? cur.date : pickupDates[0].value),
-        time: next.time ?? (isTimeSlot(cur.time) ? cur.time : timeSlots[0]),
-      }));
+      const date = next.date ?? (isPickupDate(cur.date) ? cur.date : pickupDates[0].value);
+      const want = next.time ?? cur.time;
+      // Dec 31 has no 17:00-19:00: moving to it keeps the time only if that day offers it
+      write("namu-pickup", JSON.stringify({ date, time: slotOn(date, want) ? want : slotsOf(date)[0] }));
     }, []);
   return { date, time, setPickup };
 }

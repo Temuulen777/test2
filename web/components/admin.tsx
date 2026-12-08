@@ -154,6 +154,27 @@ function CakesTab({ onOut }: { onOut: () => void }) {
 
   const saved = (text: string) => { setEditing(null); setFlash(text); load(); setTimeout(() => setFlash(""), 5000); };
 
+  // Menu order: ↑ ↓ buttons, or drag a card on a computer. Saved at once; the site follows in ~10 s.
+  const [moving, setMoving] = useState(false);
+  const dragFrom = useRef<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+  const move = async (from: number, to: number) => {
+    if (!rows || moving || from === to || to < 0 || to >= rows.length) return;
+    const next = [...rows];
+    const [r] = next.splice(from, 1);
+    next.splice(to, 0, r);
+    setRows(next.map((x, i) => ({ ...x, sort: i + 1 })));
+    setMoving(true);
+    try {
+      await api("/api/admin/cakes", { method: "PATCH", json: { order: next.map((x) => x.id) } });
+      setFlash("Дараалал хадгалагдлаа. Сайтад 10 орчим секундэд харагдана.");
+      setTimeout(() => setFlash(""), 4000);
+    } catch (e) {
+      if ((e as { status?: number }).status === 401) onOut(); else setError((e as Error).message);
+      load();
+    } finally { setMoving(false); }
+  };
+
   const blank = (): Draft => ({
     id: null, slug: "", name: "", sizes: [21], price15: 89800, price21: null, photo: "", gallery: [], code: null,
     feature_mn: null, feature_en: null, sort: (rows?.reduce((m, r) => Math.max(m, r.sort), -1) ?? -1) + 1, hidden: false, stock: null,
@@ -165,7 +186,7 @@ function CakesTab({ onOut }: { onOut: () => void }) {
           <h1>Бялуунууд {rows && <span className="adm-muted">({rows.length})</span>}</h1>
           <button className="adm-btn adm-btn--primary" onClick={() => setEditing(blank())} disabled={!!editing}>+ Шинэ бялуу</button>
         </div>
-        <p className="adm-muted">Хадгалсан өөрчлөлт сайтад 10 орчим секундэд харагдана. Үнийг төгрөгөөр бичнэ.</p>
+        <p className="adm-muted">Хадгалсан өөрчлөлт сайтад 10 орчим секундэд харагдана. Үнийг төгрөгөөр бичнэ. Дарааллыг ↑ ↓ товчоор эсвэл картыг чирж солино: сайт дээрх байрлал ч дагаж солигдоно.</p>
         {flash && <p className="adm-ok" role="status">{flash}</p>}
         {error && <p className="adm-error">{error}</p>}
 
@@ -173,13 +194,24 @@ function CakesTab({ onOut }: { onOut: () => void }) {
 
         {!rows ? <p className="adm-muted">Ачаалж байна…</p> : (
           <ul className="adm-list">
-            {rows.map((r) => (
-              <li key={r.id} className={"adm-card" + (r.hidden ? " is-hidden" : "")}>
+            {rows.map((r, i) => (
+              <li key={r.id} className={"adm-card" + (r.hidden ? " is-hidden" : "") + (dragOver === i ? " is-over" : "")}
+                draggable={!editing && !moving}
+                onDragStart={(e) => { dragFrom.current = i; e.dataTransfer.effectAllowed = "move"; }}
+                onDragOver={(e) => { if (dragFrom.current === null) return; e.preventDefault(); setDragOver(i); }}
+                onDragLeave={() => setDragOver((o) => (o === i ? null : o))}
+                onDrop={(e) => { e.preventDefault(); const f = dragFrom.current; dragFrom.current = null; setDragOver(null); if (f !== null) move(f, i); }}
+                onDragEnd={() => { dragFrom.current = null; setDragOver(null); }}>
                 {editing?.id === r.id ? (
                   <Editor draft={editing} onCancel={() => setEditing(null)} onSaved={saved} />
                 ) : (
                   <div className="adm-card__row">
-                    <img src={photoSrc(r.photo)} alt="" width={72} height={72} />
+                    <div className="adm-move">
+                      <button className="adm-btn adm-btn--sm" aria-label={r.name + " дээш"} title="Дээш" disabled={i === 0 || moving || !!editing} onClick={() => move(i, i - 1)}>↑</button>
+                      <span className="adm-move__n">{i + 1}</span>
+                      <button className="adm-btn adm-btn--sm" aria-label={r.name + " доош"} title="Доош" disabled={i === rows.length - 1 || moving || !!editing} onClick={() => move(i, i + 1)}>↓</button>
+                    </div>
+                    <img src={photoSrc(r.photo)} draggable={false} alt="" width={72} height={72} />
                     <div className="adm-card__text">
                       <b>{r.name}</b> {r.hidden && <span className="adm-tag">Нуусан</span>}
                       <span className="adm-muted">
@@ -189,7 +221,7 @@ function CakesTab({ onOut }: { onOut: () => void }) {
                       <span className={"adm-small " + (r.stock != null && (taken[r.id] ?? 0) >= r.stock ? "adm-error" : "adm-muted")}>
                         Захиалсан {taken[r.id] ?? 0}{r.stock != null ? ` / ${r.stock} · үлдсэн ${Math.max(r.stock - (taken[r.id] ?? 0), 0)}` : " · хязгааргүй"}
                       </span>
-                      <span className="adm-muted adm-small">/{r.slug} · дараалал {r.sort}{r.updated_by ? ` · ${r.updated_by}` : ""}</span>
+                      <span className="adm-muted adm-small">/{r.slug}{r.updated_by ? ` · ${r.updated_by}` : ""}</span>
                     </div>
                     <button className="adm-btn" onClick={() => setEditing({ ...r })} disabled={!!editing}>Засах</button>
                   </div>

@@ -30,11 +30,15 @@ export function HotBadge() {
   return <span className="hot-badge"><FlameIcon />{t("Эрэлттэй")}</span>;
 }
 
-/** "Эрэлттэй", or "Дууссан" when no piece is left */
+/** The cakes that wear "Эрэлттэй" */
+const POPULAR = new Set(["real-tiramisu", "choco-blue-velvet", "gangnam-passion"]);
+
+/** "Дууссан" when no piece is left, "Эрэлттэй" on the popular ones, otherwise nothing */
 export function CakeBadge({ cake }: { cake: Cake }) {
   const { t } = useLang();
   const { soldOut } = useAvailability();
-  return soldOut(cake.id) ? <span className="hot-badge sold-badge">{t("Дууссан")}</span> : <HotBadge />;
+  if (soldOut(cake.id)) return <span className="hot-badge sold-badge">{t("Дууссан")}</span>;
+  return POPULAR.has(cake.slug) ? <HotBadge /> : null;
 }
 
 export function CakeCard({ cake }: { cake: Cake }) {

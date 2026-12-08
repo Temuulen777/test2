@@ -21,7 +21,7 @@ export default async function LocationsPage({ params }: PageProps<"/[lang]/locat
           return (
             <li className="branch branch-card" key={id}>
               <div className="branch-card__body">
-                <span className="branch-card__num">{t(`Салбар-${id}`)}</span>
+                <span className="branch-card__num">{t(`Салбар-${b.no}`)}</span>
                 <h3 className="branch-card__name">{t(b.name)}{b.floor && <> <span>{t(b.floor)}</span></>}</h3>
                 <p className="branch-card__desc"><Pin />{t(b.desc || "Хаягийн мэдээлэл удахгүй")}</p>
                 <div className="branch-card__actions">

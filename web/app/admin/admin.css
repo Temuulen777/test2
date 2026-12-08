@@ -130,3 +130,10 @@
   .adm-bar__me { order: 3; width: 100%; margin: 0; }
 }
 .adm-photo .adm-gallery { grid-column: 1 / -1; }
+
+/* menu order: ↑ n ↓ beside each cake; a card being dragged over gets a line on top */
+.adm-move { display: grid; justify-items: center; gap: 2px; flex: none; }
+.adm-move .adm-btn--sm { min-height: 26px; min-width: 32px; padding: 0 6px; font-size: 15px; line-height: 1; }
+.adm-move__n { font-size: 12px; font-weight: 700; color: var(--muted); }
+.adm-card[draggable="true"] { cursor: grab; }
+.adm-card.is-over { box-shadow: 0 -3px 0 var(--accent); }

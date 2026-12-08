@@ -15,6 +15,31 @@ export async function GET(req: Request) {
   return Response.json({ cakes: data, taken, me: g.email }, { headers: { "Cache-Control": "no-store" } });
 }
 
+// PATCH /api/admin/cakes — new menu order: { order: [id, id, …] }, first id first on the site.
+export async function PATCH(req: Request) {
+  const g = await guard(req);
+  if ("res" in g) return g.res;
+  const body = (await req.json().catch(() => null)) as { order?: unknown } | null;
+  const order = body?.order;
+  if (!Array.isArray(order) || order.length === 0 || order.length > 200 || !order.every((n) => Number.isInteger(n) && n >= 0)
+    || new Set(order).size !== order.length) {
+    return Response.json({ error: "Дараалал буруу байна" }, { status: 400 });
+  }
+  const sb = db();
+  const { data: now, error: e1 } = await sb.from("cakes").select("id, sort");
+  if (e1) return Response.json({ error: dbMessage(e1) }, { status: 500 });
+  const was = new Map((now ?? []).map((r) => [r.id as number, r.sort as number]));
+  if (order.length !== was.size || !order.every((id) => was.has(id))) {
+    return Response.json({ error: "Бялууны жагсаалт өөрчлөгдсөн байна. Хуудсаа сэргээнэ үү." }, { status: 409 });
+  }
+  const changed = (order as number[]).map((id, i) => ({ id, sort: i + 1 })).filter((r) => was.get(r.id) !== r.sort);
+  const results = await Promise.all(changed.map((r) => sb.from("cakes").update({ sort: r.sort }).eq("id", r.id)));
+  const bad = results.find((r) => r.error);
+  if (bad?.error) return Response.json({ error: dbMessage(bad.error) }, { status: 500 });
+  forgetCakes();
+  return Response.json({ ok: true, changed: changed.length });
+}
+
 export async function POST(req: Request) {
   const g = await guard(req);
   if ("res" in g) return g.res;

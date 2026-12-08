@@ -34,17 +34,18 @@ export const money = (n: number) => n.toLocaleString("en-US");
 export const tugrik = (n: number) => money(n) + "₮";
 
 // ---- Branches ----
-export type Branch = { id: string; name: string; floor: string; desc: string; address: string; map?: string };
+/** id: our key (orders, limits); no: the number the shop uses ("Салбар 7") */
+export type Branch = { id: string; no: number; name: string; floor: string; desc: string; address: string; map?: string };
 
 export const branches: Record<string, Branch> = {
-  1: { id: "1", name: "IC Tower", floor: "", desc: "СБД, 1-р хороо, IC Tower, 2 давхарт", address: "СБД, 1-р хороо, IC Tower, 2 давхарт" },
-  2: { id: "2", name: "Central Tower", floor: "", desc: "СБД, 8-р хороо, Central Tower, 2 давхарт", address: "СБД, 8-р хороо, Central Tower, 2 давхарт" },
-  3: { id: "3", name: "Gerlug Vista", floor: "", desc: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр", address: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр" },
-  4: { id: "4", name: "Altan Joloo Tower", floor: "", desc: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт", address: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт" },
-  5: { id: "5", name: "Tara Center", floor: "", desc: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт", address: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт" },
-  6: { id: "6", name: "Хуримын ордон", floor: "", desc: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", address: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", map: "https://maps.app.goo.gl/U7fZfX9SxWM3pXbH8" },
-  7: { id: "7", name: "Sila Centre", floor: "", desc: "ХУД, 19-р хороо, Sila Centre, 2 давхарт", address: "ХУД, 19-р хороо, Sila Centre, 2 давхарт" },
-  8: { id: "8", name: "Silk Road", floor: "", desc: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар", address: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар" },
+  1: { id: "1", no: 1, name: "IC Tower", floor: "", desc: "СБД, 1-р хороо, IC Tower, 2 давхарт", address: "СБД, 1-р хороо, IC Tower, 2 давхарт" },
+  2: { id: "2", no: 2, name: "Central Tower", floor: "", desc: "СБД, 8-р хороо, Central Tower, 2 давхарт", address: "СБД, 8-р хороо, Central Tower, 2 давхарт" },
+  3: { id: "3", no: 3, name: "Gerlug Vista", floor: "", desc: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр", address: "ХУД, 18-р хороо, Gerlug Vista хотхон, 58/7-р байр" },
+  4: { id: "4", no: 4, name: "Altan Joloo Tower", floor: "", desc: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт", address: "СБД, 3-р хороо, Altan Joloo Tower, 1 давхарт" },
+  5: { id: "5", no: 5, name: "Tara Center", floor: "", desc: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт", address: "ХУД, 15-р хороо, Vega city хотхон, Tara center, 2 давхарт" },
+  6: { id: "6", no: 7, name: "Хуримын ордон", floor: "", desc: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", address: "СБД, 1-р хороо, Хуримын ордны зүүн хаалга", map: "https://maps.app.goo.gl/U7fZfX9SxWM3pXbH8" },
+  7: { id: "7", no: 9, name: "Sila Centre", floor: "", desc: "ХУД, 19-р хороо, Sila Centre, 2 давхарт", address: "ХУД, 19-р хороо, Sila Centre, 2 давхарт" },
+  8: { id: "8", no: 10, name: "Silk Road", floor: "", desc: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар", address: "ХУД, 18-р хороо, Silk Road Residence, Silk Bazaar, 1-р давхар" },
 };
 
 // Display order (same as the shop's product page)
@@ -55,16 +56,25 @@ export const isBranch = (id: unknown): id is string => typeof id === "string" &&
 export const branchMapUrl = (b: Branch) =>
   b.map || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Coffee Namu " + b.name + " Ulaanbaatar");
 
-// ---- Pick-up: only Dec 30 and 31, in one of three time slots ----
+// ---- Pick-up: only Dec 30 and 31; each day has its own two-hour time slots ----
 export const pickupDates = [
   { value: "12/30", label: "12-р сарын 30" },
   { value: "12/31", label: "12-р сарын 31" },
 ] as const;
-export const timeSlots = ["09:00-12:00", "12:00-15:00", "15:00-17:00"] as const;
+export const slotsByDate = {
+  "12/30": ["09:00-11:00", "11:00-13:00", "13:00-15:00", "15:00-17:00", "17:00-19:00"],
+  "12/31": ["09:00-11:00", "11:00-13:00", "13:00-15:00", "15:00-17:00"],
+} as const;
+/** Every slot of any day, in time order */
+export const timeSlots = [...new Set(Object.values(slotsByDate).flat())] as const;
 export type PickupDate = (typeof pickupDates)[number]["value"];
-export type TimeSlot = (typeof timeSlots)[number];
+export type TimeSlot = (typeof slotsByDate)[PickupDate][number];
 export const isPickupDate = (v: unknown): v is PickupDate => pickupDates.some((d) => d.value === v);
 export const isTimeSlot = (v: unknown): v is TimeSlot => (timeSlots as readonly string[]).includes(v as string);
+/** The slots of one day */
+export const slotsOf = (d: PickupDate): readonly TimeSlot[] => slotsByDate[d];
+/** That slot is offered on that day */
+export const slotOn = (d: PickupDate, t: unknown): t is TimeSlot => (slotsByDate[d] as readonly string[]).includes(t as string);
 
 // ---- Cart keys (kept from the first site): "3" = cake 3 in 21 см, "3-15" = cake 3 in 15 см ----
 export const cartKey = (id: number, size: Size) => (size === 15 ? `${id}-15` : String(id));

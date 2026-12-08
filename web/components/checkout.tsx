@@ -24,6 +24,10 @@ export function Checkout() {
   const { lines, total, count, setQty } = useCartLines();
   const [busy, setBusy] = useState(false);
   const avail = useAvailability();
+  // How to pay: BYL (QPay, banks) or Pocket Zero, which takes 100,000₮ and up
+  const [picked, setPicked] = useState<PayMethod>("byl");
+  const pocketOk = avail.pocket && total >= POCKET_MIN;
+  const method: PayMethod = picked === "pocket" && pocketOk ? "pocket" : "byl";
   const dateLabel = pickupDates.find((d) => d.value === date)!.label;
 
   const order = async () => {
@@ -33,10 +37,10 @@ export function Checkout() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ lang, cart, branch: branchId, date, time, customer }),
+        body: JSON.stringify({ lang, method, cart, branch: branchId, date, time, customer }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (res.ok && data.url) { location.assign(data.url); return; }   // BYL payment page
+      if (res.ok && data.url) { location.assign(data.url); return; }   // BYL payment page, or our page with the Pocket QR
       toast(t(data.error || "Төлбөр төлөх алхам удахгүй нэмэгдэнэ"));
       if (res.status === 409) avail.refresh(); // limits changed: show what is left now
     } catch {
@@ -111,6 +115,7 @@ export function Checkout() {
             <b>{customer ? `${customer.name} · ${customer.phone}` : t("Нэр, утасны дугаараа оруулна уу")}</b>
             <em>{t(customer ? "Засах" : "Нэмэх")}</em>
           </button>
+          {lines.length > 0 && <PayMethods value={method} onPick={setPicked} pocket={avail.pocket} pocketOk={pocketOk} />}
           {lines.length > 0 && <InAppNotice />}
           {problems.length > 0 && (
             <ul className="summary__warn" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
@@ -120,5 +125,46 @@ export function Checkout() {
         </aside>
       </div>
     </main>
+  );
+}
+
+// How the order can be paid. QPay (and the banks) go through BYL; Pocket Zero has its own connection
+// and is open once its keys are set, for orders of 100,000₮ and up. Sono and StorePay come later.
+type PayMethod = "byl" | "pocket";
+const POCKET_MIN = 100_000;
+
+function PayMethods({ value, onPick, pocket, pocketOk }: { value: PayMethod; onPick: (m: PayMethod) => void; pocket: boolean; pocketOk: boolean }) {
+  const { t } = useLang();
+  const soon = [
+    { id: "sono", logo: <span className="pay__word pay__word--sono">sono</span>, name: "Sono", note: "Хувааж төлөх" },
+    ...(pocket ? [] : [{ id: "pocket", logo: <img src="/assets/pocket.png" alt="" width={34} height={32} />, name: "Pocket", note: "Урьдчилгаагүй хувааж төлөх" }]),
+    { id: "storepay", logo: <img src="/assets/storepay.jpg" alt="" width={32} height={32} />, name: "StorePay", note: "4 хуваан төлөх" },
+  ];
+  return (
+    <fieldset className="pay">
+      <legend className="pay__title">{t("Төлбөрийн хэлбэр")}</legend>
+      <label className={"pay__opt" + (value === "byl" ? " is-on" : "")}>
+        <input type="radio" name="pay" value="byl" checked={value === "byl"} onChange={() => onPick("byl")} />
+        <span className="pay__logo"><span className="pay__word pay__word--qpay">QPay</span></span>
+        <span className="pay__text"><b>QPay</b><small>{t("Бүх банкны аппаар")}</small></span>
+        <span className="pay__radio" aria-hidden="true" />
+      </label>
+      {pocket && (
+        <label className={"pay__opt" + (value === "pocket" ? " is-on" : "") + (pocketOk ? "" : " is-soon")}>
+          <input type="radio" name="pay" value="pocket" checked={value === "pocket"} disabled={!pocketOk} onChange={() => onPick("pocket")} />
+          <span className="pay__logo"><img src="/assets/pocket.png" alt="" width={34} height={32} /></span>
+          <span className="pay__text"><b>Pocket</b><small>{t(pocketOk ? "Урьдчилгаагүй хувааж төлөх" : "100,000₮-өөс дээш захиалгад")}</small></span>
+          <span className="pay__radio" aria-hidden="true" />
+        </label>
+      )}
+      {soon.map((m) => (
+        <label className="pay__opt is-soon" key={m.id}>
+          <input type="radio" name="pay" value={m.id} disabled />
+          <span className="pay__logo">{m.logo}</span>
+          <span className="pay__text"><b>{m.name}</b><small>{t(m.note)}</small></span>
+          <span className="pay__soon">{t("Удахгүй")}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }

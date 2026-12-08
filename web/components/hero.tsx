@@ -142,7 +142,7 @@ export function Hero() {
 
           <div className="hero__cta" style={d(0.6)}>
             <Link className="hero__btn hero__btn--primary" href={href("/cakes?pick=1")}>
-              {t("Салбараа сонгох")}
+              {t("Захиалга")}
               <ArrowIcon />
             </Link>
             <Link className="hero__btn hero__btn--glass" href={href("/cakes")}>{t("Бялуунуудыг үзэх")}</Link>

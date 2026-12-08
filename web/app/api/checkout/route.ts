@@ -1,15 +1,17 @@
 // POST /api/checkout — turn the cart into an order and a BYL payment page.
 // Prices come from the database on the server; whatever the browser sends about money is ignored.
 import { z } from "zod";
-import { branches, isBranch, isPickupDate, isTimeSlot, priceOf, resolveKey } from "@/lib/catalog";
+import { branches, isBranch, isPickupDate, isTimeSlot, priceOf, slotOn, resolveKey } from "@/lib/catalog";
 import { t } from "@/lib/i18n";
 import { db } from "@/lib/server/db";
 import { loadCakes } from "@/lib/server/cakes";
 import { createCheckout } from "@/lib/server/byl";
 import { bylTestMode, env, paymentsReady } from "@/lib/server/env";
+import { POCKET_MAX, POCKET_MIN, createPocketInvoice, pocketReady } from "@/lib/server/pocket";
 
 const Body = z.object({
   lang: z.enum(["mn", "en"]),
+  method: z.enum(["byl", "pocket"]).default("byl"), // QPay & co. through BYL, or Pocket Zero
   cart: z.record(z.string().max(8), z.number().int().min(1).max(99)),
   branch: z.string().refine(isBranch),
   date: z.string().refine(isPickupDate),
@@ -20,7 +22,7 @@ const Body = z.object({
     phone2: z.string().regex(/^\d{8}$/).optional().or(z.literal("")),
     email: z.string().trim().toLowerCase().email().max(200).optional().or(z.literal("")),
   }),
-});
+}).refine((o) => isPickupDate(o.date) && slotOn(o.date, o.time)); // that day has that time
 
 const fail = (status: number, mn: string, lang: "mn" | "en" = "mn") => Response.json({ error: t(lang, mn) }, { status });
 
@@ -42,6 +44,11 @@ export async function POST(req: Request) {
   });
   if (!lines.length) return fail(400, "Сагс хоосон байна", o.lang);
   const total = lines.reduce((s, l) => s + l.unit * l.qty, 0);
+  if (o.method === "pocket") {
+    if (!pocketReady()) return fail(503, "Pocket-оор төлөх боломж удахгүй нэмэгдэнэ", o.lang);
+    if (total < POCKET_MIN) return fail(400, "Pocket-оор 100,000₮-өөс дээш захиалга төлөх боломжтой", o.lang);
+    if (total > POCKET_MAX) return fail(400, "Pocket-оор 10,000,000₮ хүртэлх захиалга төлөх боломжтой", o.lang);
+  }
 
   // Checks the order window, the slot's capacity and cake stock, and saves the order — all under one lock
   const sb = db();
@@ -76,6 +83,24 @@ export async function POST(req: Request) {
   const order = { id: r.id! };
 
   const site = env("SITE_URL") || new URL(req.url).origin;
+
+  if (o.method === "pocket") {
+    try {
+      const inv = await createPocketInvoice({
+        orderId: order.id,
+        amount: total,
+        info: `Coffee Namu · ${branches[o.branch].name} · ${o.date} ${o.time}`,
+        site,
+      });
+      if (!inv.qr) throw new Error("Pocket: no qr");
+      await sb.from("orders").update({ pay_method: "pocket", pocket_invoice_id: inv.id, pocket_qr: inv.qr }).eq("id", order.id);
+      return Response.json({ url: `${site}/${o.lang}/order?id=${order.id}`, order: order.id }); // the order page shows the QR
+    } catch (e) {
+      console.error("pocket invoice", e);
+      await sb.from("orders").update({ status: "cancelled" }).eq("id", order.id);
+      return fail(502, "Pocket хариу өгсөнгүй. Дахин оролдох эсвэл QPay-ээр төлнө үү", o.lang);
+    }
+  }
   try {
     const checkout = await createCheckout({
       orderId: order.id,

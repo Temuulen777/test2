@@ -1,6 +1,7 @@
 import "server-only";
 // Secrets live in Cloudflare (`wrangler secret put …`) and in .dev.vars for local work. Never in the browser.
-type Name = "BYL_TOKEN" | "BYL_PROJECT_ID" | "BYL_WEBHOOK_SECRET" | "BYL_TEST_MODE" | "SUPABASE_URL" | "SUPABASE_SERVICE_ROLE_KEY" | "SITE_URL";
+type Name = "BYL_TOKEN" | "BYL_PROJECT_ID" | "BYL_WEBHOOK_SECRET" | "BYL_TEST_MODE" | "SUPABASE_URL" | "SUPABASE_SERVICE_ROLE_KEY" | "SITE_URL"
+  | "POCKET_CLIENT_ID" | "POCKET_CLIENT_SECRET" | "POCKET_TERMINAL_ID" | "POCKET_ENV"; // POCKET_ENV=staging for the test hosts
 
 export const env = (name: Name) => process.env[name] || "";
 

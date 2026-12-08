@@ -1,7 +1,7 @@
 "use client";
 // Where and when the cake is picked up: branch dropdown (cake list) and chip rows (product page, cart sheet).
 import { useEffect, useRef, useState } from "react";
-import { branchOrder, branches, pickupDates, timeSlots } from "@/lib/catalog";
+import { branchOrder, branches, pickupDates, slotsOf } from "@/lib/catalog";
 import { useBranch, usePickup } from "@/lib/store";
 import { useLang } from "./lang";
 import { Chips } from "./cake-bits";
@@ -82,14 +82,35 @@ export function BranchPicker() {
   );
 }
 
+/** The branch is chosen once, at the start (cake list). Here it is one line, "Солих" opens the cards. */
 export function BranchChips() {
   const { t } = useLang();
-  const { id, setBranch } = useBranch();
+  const { id, branch, setBranch } = useBranch();
+  const [open, setOpen] = useState(false);
   return (
     <div className="chip-group">
       <span className="chip-group__label"><Pin />{t("Захиалга очиж авах салбар")}</span>
-      <Chips label={t("Салбар")} value={id} onPick={setBranch}
-        options={branchOrder.map((b) => ({ value: b, label: t(`${branches[b].name} салбар`) }))} />
+      <div className="branch-now">
+        <span className="branch-now__text"><b>{t(branch.name)} {t("салбар")}</b>{branch.address && <span>{t(branch.address)}</span>}</span>
+        <button className="branch-now__change" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "Хаах" : "Солих")}</button>
+      </div>
+      {open && (
+        <div className="branch-opts" role="radiogroup" aria-label={t("Салбар")}>
+          {branchOrder.map((bid) => {
+            const b = branches[bid];
+            return (
+              <button key={bid} className="branch-opt" type="button" role="radio" aria-checked={bid === id}
+                onClick={() => { setBranch(bid); setOpen(false); }}>
+                <span className="branch-opt__dot" aria-hidden="true" />
+                <span className="branch-opt__text">
+                  <b>{t(b.name)}</b>
+                  {b.address && <span>{t(b.address)}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -111,12 +132,12 @@ export function DateTimeChips() {
       <div className="chip-group">
         <span className="chip-group__label"><Calendar />{t("Захиалга очиж авах өдөр")}</span>
         <Chips label={t("Өдөр")} value={date} onPick={(v) => setPickup({ date: v })}
-          options={pickupDates.map((d) => ({ value: d.value, label: t(d.label), disabled: !timeSlots.some((s) => takes(branch, d.value, s)) }))} />
+          options={pickupDates.map((d) => ({ value: d.value, label: t(d.label), disabled: !slotsOf(d.value).some((s) => takes(branch, d.value, s)) }))} />
       </div>
       <div className="chip-group">
         <span className="chip-group__label"><Clock />{t("Захиалга очиж авах цаг")}</span>
         <Chips label={t("Цаг")} value={time} onPick={(v) => setPickup({ time: v })}
-          options={timeSlots.map((s) => ({ value: s, label: s, disabled: !takes(branch, date, s), note: note(date, s) }))} />
+          options={slotsOf(date).map((s) => ({ value: s, label: s, disabled: !takes(branch, date, s), note: note(date, s) }))} />
       </div>
     </>
   );

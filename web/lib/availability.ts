@@ -1,6 +1,6 @@
 // What can still be ordered: open/closed, places left per branch / day / time, cakes left.
 // Built on the server from public.availability() and sent to the browser by /api/availability.
-import { branchOrder, pickupDates, timeSlots } from "./catalog";
+import { branchOrder, pickupDates, slotsOf } from "./catalog";
 
 export type Settings = {
   orders_open: boolean;
@@ -25,6 +25,7 @@ export type Availability = {
   closeAt: string | null;
   slots: Record<string, Record<string, Record<string, Slot>>>; // branch → date → time
   cakesLeft: Record<string, number | null>;      // cake id → pieces left (null = no limit)
+  pocket?: boolean;                               // Pocket Zero is connected and can be picked
 };
 
 /** Start of a slot ("12/30", "09:00-12:00") in Ulaanbaatar time (UTC+8, no daylight saving). */
@@ -46,7 +47,7 @@ export function build(raw: Raw, stock: Record<string, number | null>): Availabil
     slots[b] = {};
     for (const { value: d } of pickupDates) {
       slots[b][d] = {};
-      for (const t of timeSlots) {
+      for (const t of slotsOf(d)) {
         const u = used.get(`${b}|${d}|${t}`) ?? 0;
         const closed = !open || now >= slotStart(s.pickup_year, d, t) - s.slot_lead_minutes * 60_000;
         slots[b][d][t] = { cap, used: u, left: cap == null ? null : Math.max(cap - u, 0), closed };

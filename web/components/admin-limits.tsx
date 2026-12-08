@@ -2,7 +2,7 @@
 // Admin → Хязгаар: when orders close, how many cakes each branch can hand out per time slot,
 // and how full every branch / day / time is right now.
 import { useEffect, useState } from "react";
-import { branchOrder, branches, pickupDates, timeSlots } from "@/lib/catalog";
+import { branchOrder, branches, pickupDates, slotsOf } from "@/lib/catalog";
 import type { Availability, Settings } from "@/lib/availability";
 
 type Data = { settings: Settings; branch_capacity: Record<string, number>; grid: Availability };
@@ -127,13 +127,13 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
       <div className="adm-grid-wrap">
         <table className="adm-table">
           <thead>
-            <tr><th>Салбар</th>{pickupDates.map((d) => timeSlots.map((t) => <th key={d.value + t}>{d.value}<br /><span className="adm-muted">{t}</span></th>))}</tr>
+            <tr><th>Салбар</th>{pickupDates.map((d) => slotsOf(d.value).map((t) => <th key={d.value + t}>{d.value}<br /><span className="adm-muted">{t}</span></th>))}</tr>
           </thead>
           <tbody>
             {branchOrder.map((b) => (
               <tr key={b}>
                 <th>{branches[b].name}</th>
-                {pickupDates.map((d) => timeSlots.map((t) => {
+                {pickupDates.map((d) => slotsOf(d.value).map((t) => {
                   const s = g.slots[b]?.[d.value]?.[t];
                   const full = s && s.cap != null && s.used >= s.cap;
                   return (
