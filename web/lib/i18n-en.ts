@@ -2,6 +2,7 @@
 // t("Сагс") gives "Cart" in English and "Сагс" in Mongolian.
 
 export const EN: Record<string, string> = {
+  "Бялуугаа эндээс авна": "You pick up your cake at",
   "Тэжээллэг чанар:": "Nutrition:",
   "Чийглэг": "Moisture",
   "Тослог": "Fat",

@@ -44,6 +44,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html lang={lang} className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: prePaint }} />
+        {/* Cloudflare Web Analytics: page views per step (no cookies). The token is public by design. */}
+        <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "dc7e239e24a1402cabf34acb1e28340f", "spa": true}' />
       </head>
       <body>
         <LangProvider lang={lang}>

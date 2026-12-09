@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { money, photoUrl, pickupDates, srcSetOf } from "@/lib/catalog";
-import { useBranch, useCart, useCustomer, usePickup } from "@/lib/store";
+import { useBranch, useCart, useCustomer, usePickup, type Customer } from "@/lib/store";
+import { BranchChips, DateTimeChips } from "./pickup";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
-import { useOpenCustomer } from "./chrome";
 import { useCartLines } from "./cart-sheet";
 import { useAvailability } from "./availability";
 import { Calendar, Clock, Pin, TrashIcon } from "./icons";
@@ -16,10 +16,18 @@ export function Checkout() {
   useCarry(); // a cart brought over from the Facebook/Instagram browser
   const { lang, t, href } = useLang();
   const toast = useToast();
-  const openCustomer = useOpenCustomer();
   const { id: branchId, branch } = useBranch();
   const { date, time } = usePickup();
-  const { customer } = useCustomer();
+  const { customer, setCustomer } = useCustomer();
+  // Name and phone are filled in right here, next to the order button (no popup, no second tap)
+  const [who, setWho] = useState({ name: "", phone: "", phone2: "", email: "" });
+  const [filled, setFilled] = useState(false);
+  if (!filled && customer) { // saved details arrive after the first paint: fill them in once
+    setFilled(true);
+    setWho({ name: customer.name, phone: customer.phone, phone2: customer.phone2 ?? "", email: customer.email ?? "" });
+  }
+  const [whoError, setWhoError] = useState("");
+  const [editPickup, setEditPickup] = useState(false);
   const { cart } = useCart();
   const { lines, total, count, setQty } = useCartLines();
   const [busy, setBusy] = useState(false);
@@ -31,13 +39,16 @@ export function Checkout() {
   const dateLabel = pickupDates.find((d) => d.value === date)!.label;
 
   const order = async () => {
-    if (!customer) return openCustomer();   // details first
+    const c = checkWho(who);
+    if (typeof c === "string") { setWhoError(t(c)); document.getElementById("who-name")?.closest("fieldset")?.scrollIntoView({ block: "center" }); return; }
+    setWhoError("");
+    setCustomer(c);
     setBusy(true);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ lang, method, cart, branch: branchId, date, time, customer }),
+        body: JSON.stringify({ lang, method, cart, branch: branchId, date, time, customer: c }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (res.ok && data.url) { location.assign(data.url); return; }   // BYL payment page, or our page with the Pocket QR
@@ -110,11 +121,31 @@ export function Checkout() {
           <div className="summary__line"><span>{t(`Бүтээгдэхүүн (${count})`)}</span><span>{money(total)}₮</span></div>
           <div className="summary__line"><span>{t("Хүргэлт")}</span><span className="summary__muted">{t("Салбараас очиж авна")}</span></div>
           <div className="summary__line summary__line--total"><span>{t("Нийт дүн")}</span><span>{money(total)}₮</span></div>
-          <button className={"summary__customer" + (customer ? "" : " is-empty")} type="button" onClick={openCustomer}>
-            <span>{t("Захиалагч")}</span>
-            <b>{customer ? `${customer.name} · ${customer.phone}` : t("Нэр, утасны дугаараа оруулна уу")}</b>
-            <em>{t(customer ? "Засах" : "Нэмэх")}</em>
-          </button>
+          {lines.length > 0 && (
+            <div className="pickup-confirm">
+              <span className="pickup-confirm__label">{t("Бялуугаа эндээс авна")}</span>
+              <p className="pickup-confirm__main"><Pin /><b>{t(`${branch.name} салбар`)}</b></p>
+              <p className="pickup-confirm__when"><Calendar />{t(dateLabel)}<Clock />{time}</p>
+              <button type="button" className="pickup-confirm__change" aria-expanded={editPickup} onClick={() => setEditPickup(!editPickup)}>
+                {t(editPickup ? "Хаах" : "Солих")}
+              </button>
+              {editPickup && <div className="pickup-confirm__edit"><DateTimeChips /><BranchChips /></div>}
+            </div>
+          )}
+          {lines.length > 0 && (
+            <fieldset className="who">
+              <legend>{t("Захиалагч")}</legend>
+              <label>{t("Нэр")}<input id="who-name" type="text" autoComplete="name" maxLength={60} placeholder={t("Таны нэр")}
+                value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
+              <label>{t("Утасны дугаар")}<input type="tel" inputMode="numeric" autoComplete="tel" maxLength={8} placeholder={t("8 оронтой дугаар")}
+                value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value.replace(/\D/g, "") })} /></label>
+              <label><div>{t("Нэмэлт утас")} <span>{t("(заавал биш)")}</span></div><input type="tel" inputMode="numeric" maxLength={8} placeholder={t("8 оронтой дугаар")}
+                value={who.phone2} onChange={(e) => setWho({ ...who, phone2: e.target.value.replace(/\D/g, "") })} /></label>
+              <label><div>{t("Имэйл")} <span>{t("(заавал биш)")}</span></div><input type="email" autoComplete="email" maxLength={200} placeholder={t("Захиалгын баталгаа имэйлээр ирнэ")}
+                value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} /></label>
+              {whoError && <p className="who__error" role="alert">{whoError}</p>}
+            </fieldset>
+          )}
           {lines.length > 0 && <PayMethods value={method} onPick={setPicked} pocket={avail.pocket} pocketOk={pocketOk} />}
           {lines.length > 0 && <InAppNotice />}
           {problems.length > 0 && (
@@ -126,6 +157,19 @@ export function Checkout() {
       </div>
     </main>
   );
+}
+
+/** The customer's details as typed, or what is wrong with them (same rules as the details dialog) */
+function checkWho(w: { name: string; phone: string; phone2: string; email: string }): Customer | string {
+  const name = w.name.trim().slice(0, 60);
+  const phone = w.phone.replace(/\D/g, "");
+  const phone2 = w.phone2.replace(/\D/g, "");
+  const email = w.email.trim().toLowerCase().slice(0, 200);
+  if (!name) return "Нэрээ оруулна уу";
+  if (phone.length !== 8) return "Утасны дугаар 8 оронтой байна";
+  if (phone2 && phone2.length !== 8) return "Нэмэлт утас 8 оронтой байна";
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "Имэйл хаяг буруу байна";
+  return { name, phone, phone2, email };
 }
 
 // How the order can be paid. QPay (and the banks) go through BYL; Pocket Zero has its own connection

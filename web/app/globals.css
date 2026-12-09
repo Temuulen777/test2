@@ -3218,3 +3218,28 @@ html.dark .chip[aria-checked="true"] .chip__note { color: #ffd2d6; }
 html.dark .product__add:not(:disabled) { border-color: #d0434a; background: #d0434a; color: #fff; }
 html.dark .hero__accent { background-image: linear-gradient(100deg, #b8343a 0%, #ff8a8f 30%, #ffd0d2 50%, #ff8a8f 70%, #b8343a 100%); }
 html.dark .hero__btn--primary { background: linear-gradient(180deg, #d9505a, #a52d32); color: #fff; box-shadow: 0 12px 28px rgba(208, 67, 74, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+
+/* Cart: where and when, big and clear before paying, with a way to change it */
+.pickup-confirm { position: relative; margin: 14px 0 4px; padding: 14px 16px; border: 2px solid var(--namu-blue); border-radius: 14px; background: color-mix(in srgb, var(--namu-blue) 6%, #fff); }
+.pickup-confirm__label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--namu-blue); }
+.pickup-confirm__main { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 18px; }
+.pickup-confirm__when { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; font-weight: 600; }
+.pickup-confirm__when svg:not(:first-child) { margin-left: 10px; }
+.pickup-confirm svg { flex-shrink: 0; color: var(--namu-blue); }
+.pickup-confirm__change { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border: 1px solid var(--namu-blue); border-radius: 9999px; background: #fff; color: var(--namu-blue); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pickup-confirm__edit { display: grid; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--namu-blue) 25%, transparent); }
+html.dark .pickup-confirm { background: color-mix(in srgb, var(--namu-blue) 14%, #17191d); }
+html.dark .pickup-confirm__change { background: transparent; color: #ff8a8f; border-color: #ff8a8f; }
+html.dark .pickup-confirm__label, html.dark .pickup-confirm svg { color: #ff8a8f; }
+
+/* Cart: name and phone right next to the order button */
+.who { display: grid; gap: 10px; margin: 14px 0 6px; padding: 0; border: 0; min-width: 0; }
+.who legend { padding: 0; margin-bottom: 4px; font-size: 15px; font-weight: 700; }
+.who label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; }
+.who label span { color: var(--gray-400); font-weight: 400; }
+.who input { height: 46px; padding: 0 14px; border: 1px solid #c9ced6; border-radius: 10px; background: #fff; font: inherit; font-size: 16px; color: var(--gray-900); }
+.who input:focus { outline: none; border-color: var(--gray-900); box-shadow: 0 0 0 3px rgba(34, 34, 34, 0.08); }
+.who__error { margin: 0; font-size: 13px; color: #b5232f; }
+html.dark .who input { background: #1d2026; border-color: #3a3f48; color: #f2f2f2; }
+html.dark .who input:focus { border-color: #f2f2f2; }
+html.dark .who__error { color: #ff8a8f; }

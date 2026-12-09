@@ -3,7 +3,7 @@
 // the size / day / time choices, quantity, add-to-cart, and the cart sheet.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { cartKey, defaultSize, photoUrl, photosOf, priceOf, srcOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
 import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
@@ -14,6 +14,9 @@ import { useAvailability } from "./availability";
 import { BranchChips, DateTimeChips } from "./pickup";
 import { CartSheet } from "./cart-sheet";
 import { CartIcon, ShareIcon } from "./icons";
+
+// Lets the add-to-cart button open the cart sheet right away (one tap fewer to order)
+const OpenSheet = createContext<() => void>(() => {});
 
 export function ProductLayer({ children }: { children: React.ReactNode }) {
   const { t, href } = useLang();
@@ -51,7 +54,7 @@ export function ProductLayer({ children }: { children: React.ReactNode }) {
           <span className="cart-button__badge" hidden={count === 0}>{count}</span>
         </button>
       </div>
-      {children}
+      <OpenSheet.Provider value={() => setSheet(true)}>{children}</OpenSheet.Provider>
       {sheet && <CartSheet onClose={() => setSheet(false)} />}
     </section>
   );
@@ -117,6 +120,7 @@ export function ProductGallery({ cake }: { cake: Cake }) {
 export function ProductBuy({ cake, children }: { cake: Cake; children?: React.ReactNode }) {
   const { t } = useLang();
   const toast = useToast();
+  const openSheet = useContext(OpenSheet);
   const { add } = useCart();
   const [size, setSize] = useState<Size>(defaultSize(cake));
   const [qty, setQty] = useState(1);
@@ -174,7 +178,7 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
           <button className="qty__btn" type="button" aria-label={t("Нэмэх")} disabled={qty >= max} onClick={() => setQty(Math.min(max, qty + 1))}>+</button>
         </div>
         <button className="product__add" type="button" disabled={sold || !open}
-          onClick={() => { addToCart(); toast(t(`${cake.name} ${size} см · ${qty}ш сагсанд нэмэгдлээ`), "ok"); }}>
+          onClick={() => { addToCart(); openSheet(); }}>
           <CartIcon />
           {t("САГСЛАХ")}
         </button>
