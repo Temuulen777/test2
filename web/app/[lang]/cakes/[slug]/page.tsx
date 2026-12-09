@@ -57,6 +57,17 @@ export default async function CakePage({ params }: PageProps<"/[lang]/cakes/[slu
                   <span key={s}>{k > 0 && <br />}{t(`${s} см (${slicesOf(s)} зүсэм)`)} — {tugrik(priceOf(cake, s))}</span>
                 ))}
               </p>
+              {cake.nutrition && (
+                <>
+                  <h3>{t("Тэжээллэг чанар:")}</h3>
+                  <p>
+                    {t("Чийглэг")} — {cake.nutrition.water}%<br />
+                    {t("Тослог")} — {cake.nutrition.fat}%<br />
+                    {t("Чихэрлэг")} — {cake.nutrition.sugar}%<br />
+                    {t("Илчлэг")} — {cake.nutrition.kcal} {t("кКал")}
+                  </p>
+                </>
+              )}
               <ShopNotes lang={lang} />
             </div>
           </details>

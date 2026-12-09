@@ -1,10 +1,11 @@
 "use client";
-// The frame around every page: corner logo, pinned glass navigation, New Year switch + snow,
-// customer dialog (with Settings), and the scroll reveal.
+// The frame around every page: corner logo, pinned glass navigation, New Year look + snow,
+// customer dialog (with Settings, where the New Year look is switched), and the scroll reveal.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { useCart, useCustomer, useFlag } from "@/lib/store";
+import { useCart, useCustomer, useFlag, useStored, write } from "@/lib/store";
+import { useAvailability } from "./availability";
 import { createSnow } from "@/lib/snow";
 import { startReveal } from "@/lib/reveal";
 import { useLang } from "./lang";
@@ -41,7 +42,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <CornerLogo />
       <GlassNav onCustomer={open} />
       {children}
-      <FestiveToggle />
+      <FestiveLook />
       <dialog
         ref={dialog}
         className="customer-dialog"
@@ -67,18 +68,52 @@ function CornerLogo() {
   );
 }
 
+/** Which part of the home page is in view: the hero ("top"), the cakes or the branches */
+function usePartInView(on: boolean) {
+  const [part, setPart] = useState<"top" | "cakes" | "locations">("top");
+  useEffect(() => {
+    if (!on) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const line = innerHeight * 0.35; // a part counts once its top passes a third of the screen
+      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      const top = (id: string) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+      setPart(atBottom || top("locations") <= line ? "locations" : top("cakes") <= line ? "cakes" : "top");
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+  }, [on]);
+  return on ? part : null;
+}
+
 function GlassNav({ onCustomer }: { onCustomer: () => void }) {
   const { t, href } = useLang();
   const path = usePathname();
   const { count } = useCart();
   const { customer } = useCustomer();
-  const here = (p: string) => (path === href(p) ? ("page" as const) : undefined);
+  const onHome = path === href("/");
+  const part = usePartInView(onHome);
+  // On the home page the menu follows the part in view; elsewhere it marks the page
+  const here = (p: string) =>
+    onHome ? (p === "/" + (part === "top" ? "" : part) ? ("location" as const) : undefined)
+      : path === href(p) ? ("page" as const) : undefined;
+  // On the home page Cakes / Locations scroll to their part instead of opening another page
+  const jump = (id: "top" | "cakes" | "locations") => (e: React.MouseEvent) => {
+    if (!onHome) return;
+    e.preventDefault();
+    if (id === "top") scrollTo({ top: 0 });
+    else document.getElementById(id)?.scrollIntoView();
+  };
   return (
     <nav className="glass-nav" aria-label={t("Үндсэн цэс")}>
       <div className="glass-nav__links">
-        <Link href={href("/")} aria-current={here("/")}><HomeIcon size={20} /><span>{t("Нүүр")}</span></Link>
-        <Link href={href("/cakes")} aria-current={here("/cakes")}><CakeIcon size={20} /><span>{t("Бялуу")}</span></Link>
-        <Link href={href("/locations")} aria-current={here("/locations")}><LocationIcon size={20} /><span>{t("Байршил")}</span></Link>
+        <Link href={href("/")} aria-current={here("/")} onClick={jump("top")}><HomeIcon size={20} /><span>{t("Нүүр")}</span></Link>
+        <Link href={href("/cakes")} aria-current={here("/cakes")} onClick={jump("cakes")}><CakeIcon size={20} /><span>{t("Бялуу")}</span></Link>
+        <Link href={href("/locations")} aria-current={here("/locations")} onClick={jump("locations")}><LocationIcon size={20} /><span>{t("Байршил")}</span></Link>
       </div>
       <div className="glass-nav__end">
         <Link className="glass-nav__icon" href={href("/cart")} aria-label={t("Сагс")} title={t("Сагс")} aria-current={here("/cart")}>
@@ -95,9 +130,14 @@ function GlassNav({ onCustomer }: { onCustomer: () => void }) {
   );
 }
 
-function FestiveToggle() {
-  const { t } = useLang();
-  const [on, setOn] = useFlag("namu-festive");
+/** New Year look: the festive class and the snow. The admin turns it on for the site; each visitor can turn it off in Settings. */
+function FestiveLook() {
+  const [mine] = useFlag("namu-festive");
+  const site = useAvailability();
+  const remembered = useStored("namu-site-festive") !== "off"; // until the server answers
+  const on = mine && (site.festiveKnown ? site.festive : remembered);
+  // Remember the admin's choice, so the next visit paints the right look before the answer comes
+  useEffect(() => { if (site.festiveKnown) write("namu-site-festive", site.festive ? "on" : "off"); }, [site.festive, site.festiveKnown]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const snow = useRef<ReturnType<typeof createSnow>>(null);
 
@@ -110,16 +150,7 @@ function FestiveToggle() {
     if (on) snow.current?.start(); else snow.current?.stop();
   }, [on]);
 
-  return (
-    <>
-      <button type="button" className="theme-toggle" aria-pressed={on} onClick={() => setOn(!on)}
-        title={t(on ? "Энгийн загвар руу буцах" : "Шинэ жилийн загвар асаах")}>
-        <span className="theme-toggle__label">{t("🎄 Шинэ жил")}</span>
-        <span className="theme-toggle__switch" aria-hidden="true" />
-      </button>
-      <canvas ref={canvas} className="snow-canvas" aria-hidden="true" hidden />
-    </>
-  );
+  return <canvas ref={canvas} className="snow-canvas" aria-hidden="true" hidden />;
 }
 
 function CustomerForm({ onClose, onSettings }: { onClose: () => void; onSettings: () => void }) {
@@ -170,6 +201,8 @@ function Settings({ onBack, onClose }: { onBack: () => void; onClose: () => void
   const router = useRouter();
   const path = usePathname();
   const [dark, setDark] = useFlag("namu-dark");
+  const [festive, setFestive] = useFlag("namu-festive");
+  const siteFestive = useAvailability().festive;
   const switchRef = useRef<HTMLButtonElement>(null);
   useEffect(() => switchRef.current?.focus(), []);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
@@ -187,6 +220,11 @@ function Settings({ onBack, onClose }: { onBack: () => void; onClose: () => void
           <BackIcon />
         </button>
         <h2>{t("Тохиргоо")}</h2>
+      </div>
+      <div className="settings__row" hidden={!siteFestive}>
+        <span>{t("🎄 Шинэ жил")}</span>
+        <button type="button" className="settings__switch" role="switch" aria-checked={festive}
+          aria-label={t("Шинэ жилийн загвар")} onClick={() => setFestive(!festive)} />
       </div>
       <div className="settings__row">
         <span>{t("Харанхуй горим")}</span>

@@ -1877,7 +1877,7 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
 
 /* Under the pointer: a clear glass bubble that lifts a little (mouse only, not on touch) */
 @media (hover: hover) {
-  .glass-nav__links a:hover:not([aria-current="page"]) {
+  .glass-nav__links a:hover:not([aria-current]) {
     background: rgba(255, 255, 255, 0.85);
     box-shadow: 0 4px 14px rgba(30, 45, 70, 0.14), inset 0 1px 0 #fff;
     transform: translateY(-1px);
@@ -1891,7 +1891,7 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
 .glass-nav__links a:focus-visible, .glass-nav__icon:focus-visible { outline: 2px solid var(--gray-900); outline-offset: 2px; }
 
 /* Current page: a brighter glass bubble */
-.glass-nav__links a[aria-current="page"] {
+.glass-nav__links a[aria-current] {
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 2px 8px rgba(30, 45, 70, 0.12), inset 0 1px 0 #fff;
   font-weight: 600;
@@ -1938,7 +1938,7 @@ body > main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
   transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-.glass-nav__icon[aria-current="page"] {
+.glass-nav__icon[aria-current] {
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 2px 8px rgba(30, 45, 70, 0.12), inset 0 1px 0 #fff;
 }
@@ -2877,13 +2877,13 @@ html.dark .hero__card-float { background: rgba(30, 34, 41, 0.7); border-color: r
 html.dark .hero__countdown-grid span { background: rgba(255, 255, 255, 0.06); }
 html.dark .glass-nav__icon { background: rgba(255, 255, 255, 0.07); }
 @media (hover: hover) {
-  html.dark .glass-nav__links a:hover:not([aria-current="page"]), html.dark .glass-nav__icon:hover {
+  html.dark .glass-nav__links a:hover:not([aria-current]), html.dark .glass-nav__icon:hover {
     background: rgba(255, 255, 255, 0.18);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 }
 html.dark .glass-nav__links a:focus-visible, html.dark .glass-nav__icon:focus-visible { outline-color: #fff; }
-html.dark .glass-nav__links a[aria-current="page"], html.dark .glass-nav__icon[aria-current="page"] {
+html.dark .glass-nav__links a[aria-current], html.dark .glass-nav__icon[aria-current] {
   background: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -2962,7 +2962,7 @@ html.dark .inapp__btn--main { background: #fff; border-color: #fff; color: #1f1f
 
 /* New Year mode: the nav lights up red under the pointer */
 @media (hover: hover) {
-  html.festive .glass-nav__links a:hover:not([aria-current="page"]),
+  html.festive .glass-nav__links a:hover:not([aria-current]),
   html.festive .glass-nav__icon:hover {
     background: var(--namu-blue);
     color: #fff;
@@ -3001,8 +3001,8 @@ html.dark .inapp__btn--main { background: #fff; border-color: #fff; color: #1f1f
 /* Nav: each page link is a brand pictogram followed by its word */
 .glass-nav__links a { gap: 7px; padding: 9px 14px 9px 12px; }
 .glass-nav__links a svg { flex-shrink: 0; }
-.glass-nav__links a[aria-current="page"] svg { color: var(--namu-blue); }
-html.dark .glass-nav__links a[aria-current="page"] svg { color: #9fbbd8; }
+.glass-nav__links a[aria-current] svg { color: var(--namu-blue); }
+html.dark .glass-nav__links a[aria-current] svg { color: #9fbbd8; }
 @media (max-width: 599px) {
   .glass-nav__links { gap: 2px; }
   .glass-nav__links a { gap: 5px; padding: 8px 10px 8px 8px; font-size: 13px; }
@@ -3177,3 +3177,44 @@ html.dark .product__price { color: #8fb3d6; }
 .pocket-pay__open { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 9999px; background: #e0475e; color: #fff; font-weight: 700; text-decoration: none; }
 .pocket-pay__open img { width: 22px; height: 22px; border-radius: 6px; background: #fff; }
 .pocket-pay p { margin: 0; font-size: 13px; color: var(--gray-400); }
+.settings__row[hidden] { display: none; }
+
+/* Home is one long page: hero, cakes, branches. Jumps leave room for the pinned menu. */
+.home-section { scroll-margin-top: 88px; }
+html:has(.home-section) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(.home-section) { scroll-behavior: auto; } }
+
+/* Light mode: the buttons people press stand out more (dark mode keeps its own look) */
+html:not(.dark) .product__add { border-color: var(--gray-900); background: var(--gray-900); color: #fff; box-shadow: 0 6px 16px rgba(24, 24, 27, 0.22); }
+html.festive:not(.dark) .product__add { border-color: var(--namu-blue); background: var(--namu-blue); box-shadow: 0 6px 16px rgba(56, 94, 131, 0.32); }
+html:not(.dark) .product__add:disabled { box-shadow: none; }
+html:not(.dark) .chip { border-color: #c4c4c4; }
+html:not(.dark) .chip[aria-checked="true"] { border-color: var(--gray-900); background: var(--gray-900); color: #fff; box-shadow: none; font-weight: 600; }
+html.festive:not(.dark) .chip[aria-checked="true"] { border-color: var(--namu-blue); background: var(--namu-blue); }
+html:not(.dark) .chip[aria-checked="true"] .chip__note { color: #ffd2d6; }
+html:not(.dark) .summary__continue { border-color: var(--gray-900); border-width: 1.5px; }
+html:not(.dark) .hero__btn--glass { border-color: rgba(24, 24, 27, 0.35); background: rgba(255, 255, 255, 0.8); font-weight: 700; }
+html:not(.dark) .qty { border-color: var(--gray-900); }
+
+/* Light mode: the blue accents turn festive red (dark mode keeps its blue) */
+html:not(.dark) { --namu-blue: #c23a3f; }
+html:not(.dark) .hero__accent { background-image: linear-gradient(100deg, #7d1f24 0%, #c23a3f 30%, #ec8a8e 50%, #c23a3f 70%, #7d1f24 100%); }
+html:not(.dark) .hero__btn--primary { background: linear-gradient(180deg, #d14a4f, #a52d32); box-shadow: 0 12px 28px rgba(194, 58, 63, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+html:not(.dark) .hero__btn--primary:hover { box-shadow: 0 16px 36px rgba(194, 58, 63, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+html.festive:not(.dark) .product__add { box-shadow: 0 6px 16px rgba(194, 58, 63, 0.32); }
+@media (hover: hover) {
+  html.festive:not(.dark) .glass-nav__links a:hover:not([aria-current]),
+  html.festive:not(.dark) .glass-nav__icon:hover { box-shadow: 0 4px 14px rgba(194, 58, 63, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+}
+
+/* Dark mode: the same festive red instead of blue (a little lighter for text on the dark background) */
+html.dark { --namu-blue: #d0434a; }
+html.dark .product__price { color: #ff8a8f; }
+html.dark .glass-nav__links a[aria-current] svg { color: #ff8a8f; }
+html.dark .pay__opt.is-on { border-color: #ff8a8f; box-shadow: inset 0 0 0 1px #ff8a8f; }
+html.dark .pay__radio { border-color: #ff8a8f; }
+html.dark .chip[aria-checked="true"] { border-color: #d0434a; background: #d0434a; color: #fff; box-shadow: none; font-weight: 600; }
+html.dark .chip[aria-checked="true"] .chip__note { color: #ffd2d6; }
+html.dark .product__add:not(:disabled) { border-color: #d0434a; background: #d0434a; color: #fff; }
+html.dark .hero__accent { background-image: linear-gradient(100deg, #b8343a 0%, #ff8a8f 30%, #ffd0d2 50%, #ff8a8f 70%, #b8343a 100%); }
+html.dark .hero__btn--primary { background: linear-gradient(180deg, #d9505a, #a52d32); color: #fff; box-shadow: 0 12px 28px rgba(208, 67, 74, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25); }

@@ -31,7 +31,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 // Runs before the page paints, so the chosen look shows at once (no flash)
 const prePaint = `(function(){try{var r=document.documentElement,s=localStorage;
-r.classList.toggle("festive",s.getItem("namu-festive")!=="off");
+r.classList.toggle("festive",s.getItem("namu-festive")!=="off"&&s.getItem("namu-site-festive")!=="off");
 r.classList.toggle("dark",s.getItem("namu-dark")==="on");
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window)r.classList.add("reveal-on");
 }catch(e){}})()`;

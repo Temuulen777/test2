@@ -25,6 +25,7 @@ const Body = z.object({
   slot_capacity: z.number().int().min(1).max(100000).nullable(),
   pending_hold_minutes: z.number().int().min(5).max(1440),
   pickup_year: z.number().int().min(2024).max(2100),
+  festive: z.boolean(),
   branch_capacity: z.record(z.string(), z.number().int().min(0).max(100000).nullable()),
 });
 

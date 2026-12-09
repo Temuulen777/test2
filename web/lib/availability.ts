@@ -9,6 +9,7 @@ export type Settings = {
   slot_capacity: number | null;
   pending_hold_minutes: number;
   pickup_year: number;
+  festive: boolean;                               // New Year look on the site (admin switch)
   updated_at?: string;
 };
 export type Raw = {
@@ -26,6 +27,7 @@ export type Availability = {
   slots: Record<string, Record<string, Record<string, Slot>>>; // branch → date → time
   cakesLeft: Record<string, number | null>;      // cake id → pieces left (null = no limit)
   pocket?: boolean;                               // Pocket Zero is connected and can be picked
+  festive?: boolean;                              // admin lets the New Year look show
 };
 
 /** Start of a slot ("12/30", "09:00-12:00") in Ulaanbaatar time (UTC+8, no daylight saving). */
@@ -57,7 +59,7 @@ export function build(raw: Raw, stock: Record<string, number | null>): Availabil
 
   const cakesLeft: Availability["cakesLeft"] = {};
   for (const [id, st] of Object.entries(stock)) cakesLeft[id] = st == null ? null : Math.max(st - Number(raw.cakes[id] ?? 0), 0);
-  return { open, closeAt: s.close_at, slots, cakesLeft };
+  return { open, closeAt: s.close_at, slots, cakesLeft, festive: s.festive !== false };
 }
 
 /** A slot can take n more cakes */

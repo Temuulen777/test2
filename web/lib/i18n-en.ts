@@ -2,6 +2,13 @@
 // t("Сагс") gives "Cart" in English and "Сагс" in Mongolian.
 
 export const EN: Record<string, string> = {
+  "Тэжээллэг чанар:": "Nutrition:",
+  "Чийглэг": "Moisture",
+  "Тослог": "Fat",
+  "Чихэрлэг": "Sugar",
+  "Илчлэг": "Energy",
+  "кКал": "kcal",
+  "Шинэ жилийн загвар": "New Year look",
   "Pocket-оор төлнө үү": "Pay with Pocket",
   "Pocket апп-аар төлөх": "Pay in the Pocket app",
   "Эсвэл Pocket аппаараа QR кодыг уншуулна уу": "Or scan the QR code with the Pocket app",

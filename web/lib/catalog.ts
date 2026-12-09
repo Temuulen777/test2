@@ -16,7 +16,11 @@ export type Cake = {
   code?: string;        // product code from the shop
   feature?: string;     // "Онцлог, шинж чанар" in Mongolian
   featureEn?: string;   // the same in English
+  nutrition?: Nutrition; // "Тэжээллэг чанар" from the shop page
 };
+
+/** Per the shop page: moisture, fat and sugar in %, energy in kcal */
+export type Nutrition = { water: number; fat: number; sugar: number; kcal: number };
 
 export const cakeBySlug = (cakes: Cake[], slug: string) => cakes.find((c) => c.slug === slug);
 export const hasSize = (cake: Cake, size: number): size is Size => cake.sizes.includes(size as Size);

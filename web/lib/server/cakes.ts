@@ -1,13 +1,14 @@
 import "server-only";
 // The cakes, read from Supabase (public.cakes). Admins change them at /admin.
 import { connection } from "next/server";
-import type { Cake, Size } from "@/lib/catalog";
+import type { Cake, Nutrition, Size } from "@/lib/catalog";
 import { db } from "./db";
 import { env } from "./env";
 
 export type CakeRow = {
   id: number; slug: string; name: string; sizes: number[]; price15: number | null; price21: number | null;
   photo: string; gallery: string[] | null; code: string | null; feature_mn: string | null; feature_en: string | null;
+  nutrition?: Nutrition | null;
   sort: number; hidden: boolean; stock: number | null; updated_at: string; updated_by: string | null;
 };
 
@@ -23,6 +24,7 @@ export const toCake = (r: CakeRow): Cake => ({
   ...(r.code ? { code: r.code } : {}),
   ...(r.feature_mn ? { feature: r.feature_mn } : {}),
   ...(r.feature_en ? { featureEn: r.feature_en } : {}),
+  ...(r.nutrition ? { nutrition: r.nutrition } : {}),
 });
 
 const dbReady = () => !!(env("SUPABASE_URL") && env("SUPABASE_SERVICE_ROLE_KEY"));

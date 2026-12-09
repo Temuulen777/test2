@@ -54,6 +54,7 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
       slot_capacity: form.slot_capacity,
       pending_hold_minutes: form.pending_hold_minutes,
       pickup_year: form.pickup_year,
+      festive: form.festive,
       branch_capacity: Object.fromEntries(branchOrder.map((b) => [b, int(form.caps[b])])),
     };
     const r = await fetch("/api/admin/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -69,6 +70,14 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
   return (
     <>
       <form className="adm-editor" onSubmit={save}>
+        <h2>Сайтын загвар</h2>
+        <div className="adm-fields">
+          <label className="adm-check adm-switch">
+            <input type="checkbox" checked={form.festive !== false} onChange={(e) => set("festive", e.target.checked)} />
+            <b>🎄 Шинэ жилийн загвар {form.festive !== false ? "асаалттай" : "унтраалттай"}</b>
+            <span className="adm-muted adm-small">Цас, баярын өнгө. Унтраавал бүх хэрэглэгчийн сайт энгийн загвартай болно.</span>
+          </label>
+        </div>
         <h2>Захиалга авах хугацаа</h2>
         <div className="adm-fields">
           <label className="adm-check adm-switch">

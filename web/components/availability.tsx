@@ -41,6 +41,9 @@ export function useAvailability() {
     open: a?.open ?? true,
     /** Pocket Zero is connected */
     pocket: !!a?.pocket,
+    /** Admin lets the New Year look show (true until the first answer arrives) */
+    festive: a?.festive ?? true,
+    festiveKnown: !!a,
     /** Pieces of this cake still for sale; null = no limit */
     cakeLeft: (id: number) => a?.cakesLeft[String(id)] ?? null,
     soldOut: (id: number) => a?.cakesLeft[String(id)] === 0,
