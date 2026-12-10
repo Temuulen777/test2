@@ -86,24 +86,29 @@ export function BranchPicker() {
 export function BranchChips() {
   const { t } = useLang();
   const { id, branch, setBranch } = useBranch();
+  const { branchLeft } = useAvailability();
   const [open, setOpen] = useState(false);
+  const left = branchLeft(id);
   return (
     <div className="chip-group">
       <span className="chip-group__label"><Pin />{t("Захиалга очиж авах салбар")}</span>
       <div className="branch-now">
-        <span className="branch-now__text"><b>{t(branch.name)} {t("салбар")}</b>{branch.address && <span>{t(branch.address)}</span>}</span>
+        <span className="branch-now__text"><b>{t(branch.name)} {t("салбар")}</b>{branch.address && <span>{t(branch.address)}</span>}
+          {left === 0 ? <em className="branch-left branch-left--out">{t("Энэ салбарын бялуу дууссан. Өөр салбар сонгоно уу")}</em>
+            : left != null && left <= 10 && <em className="branch-left">{t(`Энэ салбарт ${left} бялуу үлдсэн`)}</em>}</span>
         <button className="branch-now__change" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "Хаах" : "Солих")}</button>
       </div>
       {open && (
         <div className="branch-opts" role="radiogroup" aria-label={t("Салбар")}>
           {branchOrder.map((bid) => {
             const b = branches[bid];
+            const n = branchLeft(bid);
             return (
-              <button key={bid} className="branch-opt" type="button" role="radio" aria-checked={bid === id}
+              <button key={bid} className="branch-opt" type="button" role="radio" aria-checked={bid === id} disabled={n === 0}
                 onClick={() => { setBranch(bid); setOpen(false); }}>
                 <span className="branch-opt__dot" aria-hidden="true" />
                 <span className="branch-opt__text">
-                  <b>{t(b.name)}</b>
+                  <b>{t(b.name)}{n === 0 ? <small className="branch-left branch-left--out"> · {t("дууссан")}</small> : n != null && n <= 10 && <small className="branch-left"> · {t(`${n} үлдсэн`)}</small>}</b>
                   {b.address && <span>{t(b.address)}</span>}
                 </span>
               </button>
@@ -124,7 +129,6 @@ export function DateTimeChips() {
   const note = (d: string, s: string) => {
     const x = slot(branch, d, s);
     if (!takes(branch, d, s)) return t(x && !x.closed ? "дүүрсэн" : "хаагдсан");
-    if (x?.left != null && x.left <= 5) return t(`${x.left} үлдсэн`);
     return undefined;
   };
   return (

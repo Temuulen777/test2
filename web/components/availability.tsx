@@ -48,6 +48,8 @@ export function useAvailability() {
     cakeLeft: (id: number) => a?.cakesLeft[String(id)] ?? null,
     soldOut: (id: number) => a?.cakesLeft[String(id)] === 0,
     slot: (branch: string, date: string, time: string) => a?.slots[branch]?.[date]?.[time],
+    /** Cakes this branch can still hand out over both days; null = no limit or not known yet */
+    branchLeft: (branch: string) => a?.branches?.[branch]?.left ?? null,
     /** The slot can take n more cakes (true until the first answer arrives) */
     takes: (branch: string, date: string, time: string, n = 1) => {
       if (!a) return true;

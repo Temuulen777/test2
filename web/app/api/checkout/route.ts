@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     const msg =
       r.error === "closed" ? "Урьдчилсан захиалга хаагдсан байна"
       : r.error === "slot_closed" ? "Энэ цагийн захиалга хаагдсан. Өөр цаг сонгоно уу"
-      : r.error === "slot_full" ? (r.left ? `Энэ цагт ${r.left} бялуу л үлдсэн. Тоог багасгах эсвэл өөр цаг сонгоно уу` : "Энэ цаг дүүрсэн. Өөр цаг эсвэл салбар сонгоно уу")
+      : r.error === "branch_full" || r.error === "slot_full" ? (r.left ? `Энэ салбарт ${r.left} бялуу л үлдсэн. Тоог багасгах эсвэл өөр салбар сонгоно уу` : "Энэ салбарын бялуу дууссан. Өөр салбар сонгоно уу")
       : r.error === "sold_out" ? (r.left ? `${r.cake} ${r.left} ширхэг л үлдсэн` : `${r.cake} дууссан`)
       : "Захиалга үүсгэж чадсангүй. Дахин оролдоно уу";
     return Response.json({ error: t(o.lang, msg), code: r.error }, { status: 409 });

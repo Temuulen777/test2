@@ -6,7 +6,7 @@ import { env } from "./env";
 
 export async function getAvailability(): Promise<Availability> {
   if (!env("SUPABASE_URL") || !env("SUPABASE_SERVICE_ROLE_KEY")) {
-    return { open: true, closeAt: null, slots: {}, cakesLeft: {} }; // local work without keys: no limits
+    return { open: true, closeAt: null, slots: {}, cakesLeft: {}, branches: {} }; // local work without keys: no limits
   }
   const sb = db();
   const [a, c] = await Promise.all([

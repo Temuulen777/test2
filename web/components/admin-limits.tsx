@@ -1,5 +1,5 @@
 "use client";
-// Admin → Хязгаар: when orders close, how many cakes each branch can hand out per time slot,
+// Admin → Хязгаар: when orders close, how many cakes each branch can hand out in total (both days),
 // and how full every branch / day / time is right now.
 import { useEffect, useState } from "react";
 import { branchOrder, branches, pickupDates, slotsOf } from "@/lib/catalog";
@@ -105,14 +105,16 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
           </div>
         </div>
 
-        <h2 style={{ marginTop: 24 }}>Цаг тутмын багтаамж (бялууны тоо)</h2>
+        <h2 style={{ marginTop: 24 }}>Салбарын нийт бялуу (12/30 + 12/31)</h2>
         <div className="adm-fields">
-          <label>Бүх салбарт (нэг цагт)
+          <span className="adm-muted adm-small">Салбар бүр хоёр өдөрт нийт хэдэн бялуу өгөх вэ. Дүүрмэгц тэр салбарыг сонгох боломжгүй болно; цаг тус бүрд хязгаар байхгүй.</span>
+          <label>Бүх салбарт (салбар бүрт нийт)
             <input inputMode="numeric" placeholder="Хоосон = хязгааргүй" value={form.slot_capacity ?? ""} onChange={(e) => set("slot_capacity", int(e.target.value) || null)} />
           </label>
           <div className="adm-caps">
             {branchOrder.map((b) => (
               <label key={b}>{branches[b].name}
+                <span className="adm-muted adm-small">{g.branches[b]?.used ?? 0} захиалсан{g.branches[b]?.left != null ? ` · ${g.branches[b].left} үлдсэн` : ""}</span>
                 <input inputMode="numeric" placeholder={form.slot_capacity != null ? `${form.slot_capacity} (ерөнхий)` : "хязгааргүй"}
                   value={form.caps[b]} onChange={(e) => set("caps", { ...form.caps, [b]: e.target.value.replace(/[^\d]/g, "") })} />
               </label>
@@ -129,14 +131,14 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
       </form>
 
       <div className="adm-head adm-head--sub">
-        <h2 style={{ margin: 0 }}>Дүүргэлт {!g.open && <span className="adm-tag adm-tag--pending">Захиалга хаалттай</span>}</h2>
+        <h2 style={{ margin: 0 }}>Цаг тутмын захиалга {!g.open && <span className="adm-tag adm-tag--pending">Захиалга хаалттай</span>}</h2>
         <button className="adm-btn" onClick={() => setVersion((v) => v + 1)}>Шинэчлэх</button>
       </div>
-      <p className="adm-muted adm-small">Төлөгдсөн + төлбөр хүлээж буй ({form.pending_hold_minutes} мин) захиалгын бялууны тоо / багтаамж.</p>
+      <p className="adm-muted adm-small">Цаг бүрт хэдэн бялуу авахаар захиалсан (төлөгдсөн + {form.pending_hold_minutes} минутын дотор төлбөр хүлээж буй). Сүүлийн багана: салбарын нийт / хязгаар.</p>
       <div className="adm-grid-wrap">
         <table className="adm-table">
           <thead>
-            <tr><th>Салбар</th>{pickupDates.map((d) => slotsOf(d.value).map((t) => <th key={d.value + t}>{d.value}<br /><span className="adm-muted">{t}</span></th>))}</tr>
+            <tr><th>Салбар</th>{pickupDates.map((d) => slotsOf(d.value).map((t) => <th key={d.value + t}>{d.value}<br /><span className="adm-muted">{t}</span></th>))}<th>Нийт</th></tr>
           </thead>
           <tbody>
             {branchOrder.map((b) => (
@@ -144,19 +146,20 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
                 <th>{branches[b].name}</th>
                 {pickupDates.map((d) => slotsOf(d.value).map((t) => {
                   const s = g.slots[b]?.[d.value]?.[t];
-                  const full = s && s.cap != null && s.used >= s.cap;
+                  const full = s && s.left === 0;
                   return (
-                    <td key={d.value + t} className={s?.closed ? "is-closed" : full ? "is-full" : ""} title={s?.closed ? "Хаагдсан" : full ? "Дүүрсэн" : ""}>
-                      {s ? `${s.used}${s.cap != null ? " / " + s.cap : ""}` : "–"}
+                    <td key={d.value + t} className={s?.closed ? "is-closed" : full ? "is-full" : ""} title={s?.closed ? "Хаагдсан" : full ? "Салбар дүүрсэн" : ""}>
+                      {s ? s.used : "–"}
                     </td>
                   );
                 }))}
+                <td className={g.branches[b]?.left === 0 ? "is-full" : ""}><b>{g.branches[b]?.used ?? 0}{g.branches[b]?.cap != null ? ` / ${g.branches[b].cap}` : ""}</b></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="adm-muted adm-small"><span className="adm-key is-full" /> дүүрсэн · <span className="adm-key is-closed" /> хаагдсан (цаг нь өнгөрсөн эсвэл захиалга хаалттай)</p>
+      <p className="adm-muted adm-small"><span className="adm-key is-full" /> салбар дүүрсэн · <span className="adm-key is-closed" /> хаагдсан (цаг нь өнгөрсөн эсвэл захиалга хаалттай)</p>
     </>
   );
 }

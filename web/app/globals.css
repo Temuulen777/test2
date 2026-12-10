@@ -3372,3 +3372,11 @@ html.dark .branch-all__title span { color: #a1a1aa; }
 @media (min-width: 980px) { .branch-all { max-width: 1120px; padding: 0 24px; } .branch-map { height: 420px; } }
 @media (max-width: 979px) { .branch-all { padding: 0 16px; } }
 html.dark .branch-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+
+/* Branch season total: "N left" / sold out under the chosen branch and in the branch list */
+.branch-left { display: block; margin-top: 4px; font-style: normal; font-size: 12.5px; font-weight: 600; color: #b26a00; }
+.branch-left--out { color: #b5232f; }
+small.branch-left { display: inline; margin: 0; font-size: 12px; }
+.branch-opt:disabled { opacity: .5; cursor: not-allowed; }
+html.dark .branch-left { color: #f3b23a; }
+html.dark .branch-left--out { color: #ff7b85; }

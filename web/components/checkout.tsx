@@ -73,7 +73,7 @@ export function Checkout() {
       const s = avail.slot(branchId, date, time);
       if (s?.closed) problems.push(t("Энэ цагийн захиалга хаагдсан. Өөр цаг сонгоно уу"));
       else if (!avail.takes(branchId, date, time, count))
-        problems.push(s?.left ? t(`Энэ цагт ${s.left} бялуу л үлдсэн. Тоог багасгах эсвэл өөр цаг сонгоно уу`) : t("Энэ цаг дүүрсэн. Өөр цаг эсвэл салбар сонгоно уу"));
+        problems.push(s?.left ? t(`Энэ салбарт ${s.left} бялуу л үлдсэн. Тоог багасгах эсвэл өөр салбар сонгоно уу`) : t("Энэ салбарын бялуу дууссан. Өөр салбар сонгоно уу"));
       for (const [id, p] of perCake) {
         const left = avail.cakeLeft(id);
         if (left != null && p.n > left) problems.push(left ? t(`${p.name} ${left} ширхэг л үлдсэн`) : t(`${p.name} дууссан`));

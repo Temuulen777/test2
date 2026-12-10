@@ -29,6 +29,8 @@ const PARTS: [RegExp, string][] = [
   [/^(.+) салбар$/, "$1 branch"],
   [/^(.+) сагслах$/, "Add $1 to cart"],
   [/^Энэ цагт (\d+) бялуу л үлдсэн\. Тоог багасгах эсвэл өөр цаг сонгоно уу$/, "Only $1 cakes left for this time. Order fewer or pick another time"],
+  [/^Энэ салбарт (\d+) бялуу л үлдсэн\. Тоог багасгах эсвэл өөр салбар сонгоно уу$/, "Only $1 cakes left at this branch. Order fewer or pick another branch"],
+  [/^Энэ салбарт (\d+) бялуу үлдсэн$/, "Only $1 cakes left at this branch"],
   [/^(.+) (\d+) ширхэг л үлдсэн$/, "Only $2 of $1 left"],
   [/^(.+) дууссан$/, "$1 is sold out"],
   [/^(\d+) ширхэг үлдсэн$/, "Only $1 left"],
