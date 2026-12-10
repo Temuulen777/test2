@@ -58,6 +58,7 @@ export function OrderStatus() {
           <div className="summary__line"><span>{t("Цаг")}</span><span>{o.pickup_time}</span></div>
           <div className="summary__line summary__line--total"><span>{t("Нийт дүн")}</span><span>{money(o.total)}₮</span></div>
           {o.status === "paid" && <p className="summary__muted">{t("Бялуугаа авахдаа утасны дугаараа хэлээрэй.")}</p>}
+          {o.status === "paid" && <p className="summary__muted">{t("Захиалгын баталгааг имэйл рүү тань илгээлээ. Ирээгүй бол Spam хавтсаа шалгаарай.")}</p>}
         </aside>
       )}
       <p><Link className="summary__continue" href={href(o && o.status !== "paid" ? "/cart" : "/cakes")}>

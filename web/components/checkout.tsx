@@ -139,10 +139,10 @@ export function Checkout() {
                 value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
               <label>{t("Утасны дугаар")}<input type="tel" inputMode="numeric" autoComplete="tel" maxLength={8} placeholder={t("8 оронтой дугаар")}
                 value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value.replace(/\D/g, "") })} /></label>
+              <label>{t("Имэйл")}<input type="email" autoComplete="email" inputMode="email" maxLength={200} placeholder={t("Захиалгын баталгаа имэйлээр ирнэ")}
+                value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} /></label>
               <label><div>{t("Нэмэлт утас")} <span>{t("(заавал биш)")}</span></div><input type="tel" inputMode="numeric" maxLength={8} placeholder={t("8 оронтой дугаар")}
                 value={who.phone2} onChange={(e) => setWho({ ...who, phone2: e.target.value.replace(/\D/g, "") })} /></label>
-              <label><div>{t("Имэйл")} <span>{t("(заавал биш)")}</span></div><input type="email" autoComplete="email" maxLength={200} placeholder={t("Захиалгын баталгаа имэйлээр ирнэ")}
-                value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} /></label>
               {whoError && <p className="who__error" role="alert">{whoError}</p>}
             </fieldset>
           )}
@@ -168,7 +168,8 @@ function checkWho(w: { name: string; phone: string; phone2: string; email: strin
   if (!name) return "Нэрээ оруулна уу";
   if (phone.length !== 8) return "Утасны дугаар 8 оронтой байна";
   if (phone2 && phone2.length !== 8) return "Нэмэлт утас 8 оронтой байна";
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "Имэйл хаяг буруу байна";
+  if (!email) return "Имэйлээ оруулна уу: захиалгын баталгаа очно";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "Имэйл хаяг буруу байна";
   return { name, phone, phone2, email };
 }
 

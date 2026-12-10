@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { cartKey, defaultSize, photoUrl, photosOf, priceOf, srcOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
+import { cartKey, defaultSize, photoUrl, photosOf, priceOf, slicesOf, srcOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
 import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
@@ -159,13 +159,12 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
         : !open ? <p className="product__note product__note--bad" role="status">{t("Урьдчилсан захиалга хаагдсан байна")}</p>
         : left != null && left <= 10 && <p className="product__note" role="status">{t(`${left} ширхэг үлдсэн`)}</p>}
 
-      {cake.code && <p className="product__code">{t("Бүтээгдэхүүний код:")} <b>{cake.code}</b></p>}
 
       <div className="product__options">
         <div className="chip-group">
           <span className="chip-group__label">{t("Хэмжээ")}</span>
           <Chips label={t("Хэмжээ")} value={size} onPick={setSize}
-            options={cake.sizes.map((s) => ({ value: s, label: t(sizeLabel(s)) }))} />
+            options={cake.sizes.map((s) => ({ value: s, label: t(sizeLabel(s)), sub: t(`${slicesOf(s)} зүсэм`) }))} />
         </div>
         <DateTimeChips />
         <BranchChips />

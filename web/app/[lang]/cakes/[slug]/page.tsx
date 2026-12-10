@@ -52,11 +52,15 @@ export default async function CakePage({ params }: PageProps<"/[lang]/cakes/[slu
                 </div>
               )}
               <h3>{t("Бялууны хэмжээний сонголт:")}</h3>
-              <p>
-                {cake.sizes.map((s, k) => (
-                  <span key={s}>{k > 0 && <br />}{t(`${s} см (${slicesOf(s)} зүсэм)`)} — {tugrik(priceOf(cake, s))}</span>
+              <ul className="size-table">
+                {cake.sizes.map((s) => (
+                  <li key={s}>
+                    <b>{t(`${s} см`)}</b>
+                    <span>{t(`${slicesOf(s)} зүсэм`)}</span>
+                    <strong>{tugrik(priceOf(cake, s))}</strong>
+                  </li>
                 ))}
-              </p>
+              </ul>
               {cake.nutrition && (
                 <>
                   <h3>{t("Тэжээллэг чанар:")}</h3>

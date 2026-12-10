@@ -22,7 +22,7 @@ const PARTS: [RegExp, string][] = [
   [/([\d/]+)-р байр/g, "building $1"],
   [/хотхон/g, "complex"],
   [/(\d+) ?см/g, "$1 cm"],
-  [/(\d+) зүсэм/g, "$1 slices"],
+  [/([\d–]+) зүсэм/g, "$1 slices"],
   [/(\d+)ш сагсанд нэмэгдлээ/g, "$1 added to cart"],
   [/(\d+)ш/g, "$1 pcs"],
   [/Бүтээгдэхүүн \((\d+)\)/g, "Items ($1)"],

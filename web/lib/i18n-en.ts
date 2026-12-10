@@ -2,6 +2,12 @@
 // t("Сагс") gives "Cart" in English and "Сагс" in Mongolian.
 
 export const EN: Record<string, string> = {
+  "Захиалгын баталгааг имэйл рүү тань илгээлээ. Ирээгүй бол Spam хавтсаа шалгаарай.": "We e-mailed your order confirmation. If it is not there, check your Spam folder.",
+  "Имэйлээ оруулна уу: захиалгын баталгаа очно": "Enter your e-mail: your order confirmation goes there",
+  "Бүх салбар": "All branches",
+  "газрын зураг дээр": "on the map",
+  "Бүх салбарын газрын зураг": "Map of all branches",
+  "Google Maps-д нээх": "Open in Google Maps",
   "Бялуугаа эндээс авна": "You pick up your cake at",
   "Тэжээллэг чанар:": "Nutrition:",
   "Чийглэг": "Moisture",

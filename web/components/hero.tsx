@@ -140,21 +140,24 @@ export function Hero() {
             <b>{t("12-р сарын 30, 31")}</b>{t("-нд өөрт ойр салбараасаа очиж аваарай.")}
           </p>
 
-          <div className="hero__cta" style={d(0.6)}>
-            <Link className="hero__btn hero__btn--primary" href={href("/cakes?pick=1")}>
-              {t("Захиалга")}
-              <ArrowIcon />
-            </Link>
-            <Link className="hero__btn hero__btn--glass" href={href("/cakes")}>{t("Бялуунуудыг үзэх")}</Link>
+          {/* Buttons, facts and countdown: one block as wide as the facts row (on phones it falls apart into the column) */}
+          <div className="hero__bottom" style={d(0.6)}>
+            <div className="hero__cta" style={d(0.6)}>
+              <Link className="hero__btn hero__btn--primary" href={href("/cakes?pick=1")}>
+                {t("Захиалга")}
+                <ArrowIcon />
+              </Link>
+              <Link className="hero__btn hero__btn--glass" href={href("/cakes")}>{t("Бялуунуудыг үзэх")}</Link>
+            </div>
+
+            <ul className="hero__facts" style={d(0.7)}>
+              <li><Calendar />12/30 · 12/31</li>
+              <li><Clock />09:00 – 19:00</li>
+              <li><Pin />{t("8 салбар")}</li>
+            </ul>
+
+            <Countdown style={d(0.8)} />
           </div>
-
-          <ul className="hero__facts" style={d(0.7)}>
-            <li><Calendar />12/30 · 12/31</li>
-            <li><Clock />09:00 – 17:00</li>
-            <li><Pin />{t("8 салбар")}</li>
-          </ul>
-
-          <Countdown style={d(0.8)} />
         </div>
 
         <div className="hero__stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>

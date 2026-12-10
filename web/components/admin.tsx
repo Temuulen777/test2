@@ -338,7 +338,7 @@ function Editor({ draft, onCancel, onSaved }: { draft: Draft; onCancel: () => vo
               const on = d.sizes.includes(s);
               return (
                 <div className="adm-size" key={s}>
-                  <label className="adm-check"><input type="checkbox" checked={on} onChange={() => toggleSize(s)} /> {s} см ({s === 15 ? 5 : 10} зүсэм)</label>
+                  <label className="adm-check"><input type="checkbox" checked={on} onChange={() => toggleSize(s)} /> {s} см ({s === 15 ? "4–5" : "8–10"} зүсэм)</label>
                   <input inputMode="numeric" placeholder="Үнэ" required={on} disabled={!on} aria-label={`${s} см-ийн үнэ`}
                     value={d[k] ?? ""} onChange={(e) => set(k, num(e.target.value))} />
                 </div>

@@ -111,7 +111,11 @@ function GlassNav({ onCustomer }: { onCustomer: () => void }) {
   return (
     <nav className="glass-nav" aria-label={t("Үндсэн цэс")}>
       <div className="glass-nav__links">
-        <Link href={href("/")} aria-current={here("/")} onClick={jump("top")}><HomeIcon size={20} /><span>{t("Нүүр")}</span></Link>
+        <Link className="glass-nav__home" href={href("/")} aria-current={here("/")} aria-label={t("Нүүр")} onClick={jump("top")}>
+          <HomeIcon size={20} /><span>{t("Нүүр")}</span>
+          {/* Phones: the logo sits here instead of above the bar */}
+          <img className="glass-nav__logo" src="/assets/namu-logo.png" alt="" width={46} height={27} />
+        </Link>
         <Link href={href("/cakes")} aria-current={here("/cakes")} onClick={jump("cakes")}><CakeIcon size={20} /><span>{t("Бялуу")}</span></Link>
         <Link href={href("/locations")} aria-current={here("/locations")} onClick={jump("locations")}><LocationIcon size={20} /><span>{t("Байршил")}</span></Link>
       </div>
@@ -168,7 +172,8 @@ function CustomerForm({ onClose, onSettings }: { onClose: () => void; onSettings
     const msg = !name ? "Нэрээ оруулна уу"
       : phone.length !== 8 ? "Утасны дугаар 8 оронтой байна"
       : phone2 && phone2.length !== 8 ? "Нэмэлт утас 8 оронтой байна"
-      : email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "Имэйл хаяг буруу байна" : "";
+      : !email ? "Имэйлээ оруулна уу: захиалгын баталгаа очно"
+      : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "Имэйл хаяг буруу байна" : "";
     if (msg) return setError(t(msg));
     setCustomer({ name, phone, phone2, email });
     onClose();
@@ -185,8 +190,8 @@ function CustomerForm({ onClose, onSettings }: { onClose: () => void; onSettings
       <p className="customer-form__note">{t("Захиалгаа энэ утасны дугаараар хүлээн авна.")}</p>
       <label>{t("Нэр")}<input name="name" type="text" autoComplete="name" required placeholder={t("Таны нэр")} defaultValue={customer?.name} /></label>
       <label>{t("Утасны дугаар")}<input name="phone" type="tel" inputMode="numeric" autoComplete="tel" required placeholder={t("8 оронтой дугаар")} pattern="[0-9]{8}" maxLength={8} defaultValue={customer?.phone} /></label>
+      <label>{t("Имэйл")}<input name="email" type="email" autoComplete="email" required maxLength={200} placeholder={t("Захиалгын баталгаа имэйлээр ирнэ")} defaultValue={customer?.email} /></label>
       <label>{t("Нэмэлт утас")} <span>{t("(заавал биш)")}</span><input name="phone2" type="tel" inputMode="numeric" placeholder={t("8 оронтой дугаар")} pattern="[0-9]{8}" maxLength={8} defaultValue={customer?.phone2} /></label>
-      <label>{t("Имэйл")} <span>{t("(заавал биш)")}</span><input name="email" type="email" autoComplete="email" maxLength={200} placeholder={t("Захиалгын баталгаа имэйлээр ирнэ")} defaultValue={customer?.email} /></label>
       <p className="customer-form__error" hidden={!error}>{error}</p>
       <div className="customer-form__actions">
         <button type="button" className="customer-form__cancel" onClick={onClose}>{t("Болих")}</button>

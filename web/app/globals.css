@@ -2740,7 +2740,7 @@ html.dark .hero__nav { background: rgba(30, 34, 41, 0.75); border-color: rgba(25
 /* ---------- Less motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .hero *, .hero *::before, .hero *::after { animation: none !important; }
-  .hero__text > *, .hero__stage { opacity: 1; }
+  .hero__text > *, .hero__bottom > *, .hero__stage { opacity: 1; }
   .hero__line > span { transform: none; }
   .hero__deck { transform: translateX(calc(var(--drag) * 0.6px)); }
 }
@@ -3243,3 +3243,132 @@ html.dark .pickup-confirm__label, html.dark .pickup-confirm svg { color: #ff8a8f
 html.dark .who input { background: #1d2026; border-color: #3a3f48; color: #f2f2f2; }
 html.dark .who input:focus { border-color: #f2f2f2; }
 html.dark .who__error { color: #ff8a8f; }
+
+/* Notebook and wider: the lead is as wide as the headline; the buttons, facts and countdown
+   under it keep their own, compact size */
+@media (min-width: 900px) {
+  .hero__text { width: fit-content; max-width: 100%; }
+  .hero__line { white-space: nowrap; }
+  .hero__lead { width: 0; min-width: 100%; max-width: none; text-wrap: pretty; }
+}
+
+/* Phones: less empty space between the hero, the cakes and the branches */
+@media (max-width: 899px) {
+  .hero { padding-bottom: 20px; }
+  .hero__facts { margin-bottom: 14px; }
+  .home.home-section { padding: 8px 0 24px; gap: 14px; }
+  .cake-rows { row-gap: 18px; }
+  .locations.home-section { padding-top: 8px; }
+}
+.hero__lead b { white-space: nowrap; }
+
+/* Notebook and wider: the buttons, facts and countdown under the hero text are smaller */
+@media (min-width: 900px) {
+  .hero__cta { gap: 10px; margin-bottom: 16px; }
+  .hero__cta .hero__btn { height: 44px; padding: 0 22px; font-size: 14px; gap: 8px; }
+  .hero__cta .hero__btn svg { width: 15px; height: 15px; }
+  .hero__facts { gap: 6px; margin-bottom: 16px; }
+  .hero__facts li { padding: 5px 11px; font-size: 12px; gap: 5px; }
+  .hero__facts li svg { width: 13px; height: 13px; }
+  .hero__countdown { display: inline-flex; padding: 10px 12px; gap: 6px; border-radius: 16px; }
+  .hero__countdown-label { font-size: 10px; }
+  .hero__countdown-grid { gap: 6px; }
+  .hero__countdown-grid span { min-width: 52px; padding: 5px 4px; }
+  .hero__countdown-grid b { font-size: 19px; }
+
+  /* The three rows end where "8 салбар" ends: the facts row sets the width, the others stretch to it */
+  .hero__bottom { display: flex; flex-direction: column; width: fit-content; max-width: 100%; }
+  .hero__facts { flex-wrap: nowrap; }
+  .hero__cta, .hero__countdown { width: 0; min-width: 100%; box-sizing: border-box; }
+  .hero__cta { flex-wrap: nowrap; }
+  .hero__cta .hero__btn { flex: 1 1 0; padding: 0 12px; }
+  .hero__countdown { display: flex; }
+  .hero__countdown-grid span { flex: 1 1 0; min-width: 0; }
+}
+
+/* Phones: the wrapper steps aside so the buttons can still sit right under the cakes */
+@media (max-width: 899px) {
+  .hero__bottom { display: contents; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .hero__bottom > * { opacity: 0; animation: hero-rise 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: var(--d, 0s); }
+}
+
+
+
+/* Logo inside the bar: hidden on wide screens (the corner logo is there) */
+.glass-nav__logo { display: none; }
+
+/* Phones: no logo row above the bar; the logo takes the place of "Home" inside it */
+@media (max-width: 899px) {
+  .site-logo { display: none; }
+  .glass-nav { margin-top: 12px; }
+  .glass-nav__home > svg, .glass-nav__home > span { display: none; }
+  .glass-nav__home .glass-nav__logo { display: block; width: 46px; height: auto; object-fit: contain; }
+  .glass-nav__links a.glass-nav__home { padding: 5px 10px; }
+  html.dark .glass-nav__logo { filter: invert(1); }
+}
+
+/* Phones: "pre-order has started" always on one line (the text shrinks a little on narrow phones) */
+@media (max-width: 899px) {
+  .hero__eyebrow { white-space: nowrap; max-width: 100%; box-sizing: border-box; gap: 7px; padding: 7px 12px 7px 10px; font-size: min(13px, 3.3vw); }
+}
+/* Very narrow phones (320–350px): the bar tightens so the profile button stays on screen */
+@media (max-width: 350px) {
+  .glass-nav { gap: 4px; padding: 5px; }
+  .glass-nav__links a { padding: 8px 7px; font-size: 12px; gap: 4px; }
+  .glass-nav__links a svg { width: 17px; height: 17px; }
+  .glass-nav__links a.glass-nav__home { padding: 5px 6px; }
+  .glass-nav__home .glass-nav__logo { width: 40px; }
+  .glass-nav__icon { width: 34px; height: 34px; }
+}
+
+/* Phones: the cake deck sits lower, so a card floating up (12px) never touches "pre-order has started" */
+@media (max-width: 899px) {
+  .hero__stage { height: calc(var(--cw) * 1.53 + 70px); }
+  .hero__card { top: 26px; }
+  .hero__nav { top: calc(26px + var(--cw) * 0.764 - 22px); }
+  .hero__tag { top: calc(26px + var(--cw) * 1.53 - 34px); }
+  .hero__stamp { top: 16px; }
+}
+
+/* Size chips: servings under the size, so "15 см" means something */
+.chip__sub { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 400; color: var(--gray-600, #6b6b6b); }
+.chip[aria-checked="true"] .chip__sub { color: inherit; opacity: .85; }
+html.dark .chip__sub { color: #a1a1aa; }
+.product__options .chip-group .chip { min-width: 84px; text-align: center; line-height: 1.25; }
+
+/* Cake details: one row per size — size, servings, price */
+.size-table { list-style: none; margin: 4px 0 14px; padding: 0; border: 1px solid #e6e6e6; border-radius: 10px; overflow: hidden; }
+.size-table li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; }
+.size-table li + li { border-top: 1px solid #ececec; }
+.size-table b { font-weight: 700; }
+.size-table span { color: var(--gray-600, #6b6b6b); }
+.size-table strong { font-weight: 700; }
+html.dark .size-table { border-color: #3a3a3f; }
+html.dark .size-table li + li { border-top-color: #333338; }
+html.dark .size-table span { color: #a1a1aa; }
+.product__info-body .size-table { margin: 4px 0 14px; padding: 0; }
+.product__info-body .size-table li { margin: 0; }
+.product__info-body .size-table b { font-weight: 700; }
+
+/* Locations: one map with every branch pinned, above the branch cards */
+.branch-all { margin: 0 0 20px; width: 100%; align-self: stretch; text-align: left; }
+.branch-all__title { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+.branch-all__title span { font-weight: 400; color: var(--gray-600, #6b6b6b); }
+.branch-map { height: 380px; border-radius: 14px; overflow: hidden; border: 1px solid #e3e3e3; background: #eef0f3; z-index: 0; position: relative; }
+@media (max-width: 899px) { .branch-map { height: 320px; } }
+html.dark .branch-map { border-color: #3a3a3f; background: #1c1c20; }
+html.dark .branch-all__title span { color: #a1a1aa; }
+.map-pin { background: none; border: 0; }
+.map-pin__dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--namu-blue, #c23a3f); border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.map-pin__dot b { transform: rotate(45deg); color: #fff; font: 800 14px/1 system-ui, sans-serif; }
+.map-pop .leaflet-popup-content { margin: 12px 14px; font: 13px/1.4 inherit; }
+.map-pop .leaflet-popup-content b { display: block; font-size: 14px; margin-bottom: 2px; }
+.map-pop .leaflet-popup-content span { display: block; color: #555; margin-bottom: 6px; }
+.map-pop .leaflet-popup-content a { color: var(--namu-blue, #c23a3f); font-weight: 600; }
+.branch-all { max-width: 440px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+@media (min-width: 640px) { .branch-all { max-width: 760px; } }
+@media (min-width: 980px) { .branch-all { max-width: 1120px; padding: 0 24px; } .branch-map { height: 420px; } }
+@media (max-width: 979px) { .branch-all { padding: 0 16px; } }
+html.dark .branch-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }

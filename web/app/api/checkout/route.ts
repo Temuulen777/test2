@@ -20,7 +20,7 @@ const Body = z.object({
     name: z.string().trim().min(1).max(60),
     phone: z.string().regex(/^\d{8}$/),
     phone2: z.string().regex(/^\d{8}$/).optional().or(z.literal("")),
-    email: z.string().trim().toLowerCase().email().max(200).optional().or(z.literal("")),
+    email: z.string().trim().toLowerCase().email().max(200), // required: the payment confirmation goes here
   }),
 }).refine((o) => isPickupDate(o.date) && slotOn(o.date, o.time)); // that day has that time
 

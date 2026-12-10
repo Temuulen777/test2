@@ -6,7 +6,7 @@ import { useLang } from "./lang";
 import { useAvailability } from "./availability";
 import { FlameIcon } from "./icons";
 
-export const Slices = ({ n }: { n: number }) => (
+export const Slices = ({ n }: { n: string }) => (
   <span className="cake__slices"><img src="/assets/slice.svg" alt="" width={13} height={11.375} />{n}</span>
 );
 
@@ -62,14 +62,14 @@ export function CakeCard({ cake }: { cake: Cake }) {
 
 /** Row of round option buttons (size, day, time, branch) */
 export function Chips<V extends string | number>({ label, options, value, onPick }: {
-  label: string; options: { value: V; label: string; disabled?: boolean; note?: string }[]; value: V; onPick: (v: V) => void;
+  label: string; options: { value: V; label: string; sub?: string; disabled?: boolean; note?: string }[]; value: V; onPick: (v: V) => void;
 }) {
   return (
     <div className="chips" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} className="chip" type="button" role="radio" aria-checked={o.value === value}
           disabled={o.disabled} title={o.note} onClick={() => onPick(o.value)}>
-          {o.label}{o.note && <small className="chip__note">{o.note}</small>}
+          {o.label}{o.sub && <small className="chip__sub">{o.sub}</small>}{o.note && <small className="chip__note">{o.note}</small>}
         </button>
       ))}
     </div>
