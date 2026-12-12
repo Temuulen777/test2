@@ -130,6 +130,8 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
         </div>
       </form>
 
+      <PocketCheck />
+
       <div className="adm-head adm-head--sub">
         <h2 style={{ margin: 0 }}>Цаг тутмын захиалга {!g.open && <span className="adm-tag adm-tag--pending">Захиалга хаалттай</span>}</h2>
         <button className="adm-btn" onClick={() => setVersion((v) => v + 1)}>Шинэчлэх</button>
@@ -161,5 +163,55 @@ export function LimitsTab({ onOut }: { onOut: () => void }) {
       </div>
       <p className="adm-muted adm-small"><span className="adm-key is-full" /> салбар дүүрсэн · <span className="adm-key is-closed" /> хаагдсан (цаг нь өнгөрсөн эсвэл захиалга хаалттай)</p>
     </>
+  );
+}
+
+type PocketResult = {
+  ok: boolean; using?: string; tries?: Record<string, string>; error?: string;
+  has: { client_id: boolean; client_secret: boolean; terminal_id: boolean };
+  shape?: { id_length: number; secret_length: number; spaces_trimmed: boolean };
+};
+
+/** Does Pocket accept our keys? Shows yes / no and what to do next (never the keys). */
+function PocketCheck() {
+  const [r, setR] = useState<PocketResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const run = async () => {
+    setBusy(true); setErr("");
+    const res = await fetch("/api/admin/pocket", { cache: "no-store" }).catch(() => null);
+    const d = res ? await res.json().catch(() => null) : null;
+    setBusy(false);
+    if (!res || !res.ok || !d) return setErr("Шалгаж чадсангүй. Дахин оролдоно уу.");
+    setR(d);
+  };
+  const label = (v?: string) => (!v ? "–" : v === "OK" ? "✅ Зөвшөөрсөн" : `❌ ${v}`);
+  const next = !r ? "" : !r.has.client_id || !r.has.client_secret ? "Түлхүүр Cloudflare-д ороогүй байна: npx wrangler secret put POCKET_CLIENT_ID / POCKET_CLIENT_SECRET."
+    : r.ok && !r.has.terminal_id ? "Pocket түлхүүрийг зөвшөөрлөө. Одоо npx wrangler secret put POCKET_TERMINAL_ID оруулбал сайтад Pocket гарна."
+    : r.ok ? "Pocket бүрэн холбогдсон. Сайтад 100,000₮-өөс дээш захиалгад Pocket сонголт гарна."
+    : r.tries?.staging === "OK" ? "Энэ бол Pocket-ийн ТУРШИЛТЫН түлхүүр байна. Pocket-оос жинхэнэ (production) түлхүүр авна уу."
+    : "Pocket түлхүүрийг хүлээж авахгүй байна. Pocket-оос client идэвхжүүлж, шинэ client_secret авна уу.";
+  return (
+    <section className="adm-editor" style={{ marginTop: 24 }}>
+      <div className="adm-head adm-head--sub" style={{ marginTop: 0 }}>
+        <h2 style={{ margin: 0 }}>Pocket холболт {r && <span className={`adm-tag ${r.ok ? "adm-tag--paid" : "adm-tag--pending"}`}>{r.ok ? "Ажиллаж байна" : "Ажиллахгүй"}</span>}</h2>
+        <button className="adm-btn" onClick={run} disabled={busy}>{busy ? "Шалгаж байна…" : "Шалгах"}</button>
+      </div>
+      {!r && !err && <p className="adm-muted adm-small">Pocket манай түлхүүрийг зөвшөөрч байгаа эсэхийг шалгана. Түлхүүр өөрөө хаана ч харагдахгүй.</p>}
+      {err && <p className="adm-error">{err}</p>}
+      {r && (
+        <>
+          <table className="adm-table" style={{ maxWidth: 560 }}>
+            <tbody>
+              <tr><th>Жинхэнэ сервер (production)</th><td>{label(r.tries?.production)}</td></tr>
+              <tr><th>Туршилтын сервер (staging)</th><td>{label(r.tries?.staging)}</td></tr>
+              <tr><th>Cloudflare-д орсон</th><td>client_id {r.has.client_id ? "✓" : "✗"} · secret {r.has.client_secret ? "✓" : "✗"} · terminal_id {r.has.terminal_id ? "✓" : "✗"}</td></tr>
+              {r.shape && <tr><th>Түлхүүрийн урт</th><td>client_id {r.shape.id_length} тэмдэгт · secret {r.shape.secret_length} тэмдэгт{r.shape.spaces_trimmed ? " · илүү зай байсныг арилгасан" : ""}</td></tr>}
+            </tbody>
+          </table>
+          <p className={r.ok ? "adm-ok" : "adm-error"} style={{ marginTop: 10 }}>{next}</p>
+        </>
+      )}
+    </section>
   );
 }

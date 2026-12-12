@@ -4,14 +4,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { cartKey, defaultSize, photoUrl, photosOf, priceOf, slicesOf, srcOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
+import { cartKey, defaultSize, photoUrl, photosOf, priceOf, srcOf, srcSetOf, tugrik, type Cake, type Size } from "@/lib/catalog";
 import { useCart } from "@/lib/store";
 import { useLang } from "./lang";
 import { useToast } from "./toast";
+import { OrderSteps } from "./order-steps";
 import { cameFromSite } from "./chrome";
-import { CakeBadge, Chips, SizePrice, sizeLabel } from "./cake-bits";
+import { CakeBadge, SizePrice } from "./cake-bits";
 import { useAvailability } from "./availability";
-import { BranchChips, DateTimeChips } from "./pickup";
 import { CartSheet } from "./cart-sheet";
 import { CartIcon, ShareIcon } from "./icons";
 
@@ -26,6 +26,15 @@ export function ProductLayer({ children }: { children: React.ReactNode }) {
   const layer = useRef<HTMLElement>(null);
   const backBtn = useRef<HTMLButtonElement>(null);
   const back = () => (cameFromSite() ? router.back() : router.push(href("/cakes")));
+  const toast = useToast();
+  // Share this cake: the phone's share menu, or copy the link on a computer
+  const share = async () => {
+    const url = location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url });
+      else { await navigator.clipboard.writeText(url); toast(t("Холбоос хуулагдлаа")); }
+    } catch { /* cancelled */ }
+  };
 
   useEffect(() => {
     document.body.classList.add("product-open");
@@ -49,10 +58,13 @@ export function ProductLayer({ children }: { children: React.ReactNode }) {
           <img src="/assets/chevron.svg" alt="" width={6.33363} height={11.7649} />
         </button>
         <img className="product__logo" src="/assets/namu-logo.png" alt="coffee namu" width={52} height={30} />
-        <button className="product__cart" id="product-cart" type="button" aria-label={t("Сагс")} onClick={() => setSheet(true)}>
-          <img src="/assets/basket.svg" alt="" width={14} height={16} />
-          <span className="cart-button__badge" hidden={count === 0}>{count}</span>
-        </button>
+        <div className="product__bar-end">
+          <button className="product__share" type="button" aria-label={t("Хуваалцах")} title={t("Хуваалцах")} onClick={share}><ShareIcon /></button>
+          <button className="product__cart" id="product-cart" type="button" aria-label={t("Сагс")} onClick={() => setSheet(true)}>
+            <img src="/assets/basket.svg" alt="" width={14} height={16} />
+            <span className="cart-button__badge" hidden={count === 0}>{count}</span>
+          </button>
+        </div>
       </div>
       <OpenSheet.Provider value={() => setSheet(true)}>{children}</OpenSheet.Provider>
       {sheet && <CartSheet onClose={() => setSheet(false)} />}
@@ -119,7 +131,6 @@ export function ProductGallery({ cake }: { cake: Cake }) {
 /** Title, price, choices, quantity and the add-to-cart button */
 export function ProductBuy({ cake, children }: { cake: Cake; children?: React.ReactNode }) {
   const { t } = useLang();
-  const toast = useToast();
   const openSheet = useContext(OpenSheet);
   const { add } = useCart();
   const [size, setSize] = useState<Size>(defaultSize(cake));
@@ -135,19 +146,10 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
     icon?.classList.remove("bump"); void icon?.offsetWidth; icon?.classList.add("bump");
   };
 
-  const share = async () => {
-    const url = location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: cake.name + " — Coffee Namu", url });
-      else { await navigator.clipboard.writeText(url); toast(t("Холбоос хуулагдлаа")); }
-    } catch { /* cancelled */ }
-  };
-
   return (
     <>
       <div className="product__brandrow">
         <span className="product__brand"><img src="/assets/namu-logo.png" alt="" width={35} height={20} />COFFEE NAMU</span>
-        <button className="product__share" type="button" aria-label={t("Хуваалцах")} onClick={share}><ShareIcon /></button>
       </div>
 
       <h1 className="product__title" id="product-title">{cake.name}</h1>
@@ -161,13 +163,7 @@ export function ProductBuy({ cake, children }: { cake: Cake; children?: React.Re
 
 
       <div className="product__options">
-        <div className="chip-group">
-          <span className="chip-group__label">{t("Хэмжээ")}</span>
-          <Chips label={t("Хэмжээ")} value={size} onPick={setSize}
-            options={cake.sizes.map((s) => ({ value: s, label: t(sizeLabel(s)), sub: t(`${slicesOf(s)} зүсэм`) }))} />
-        </div>
-        <DateTimeChips />
-        <BranchChips />
+        <OrderSteps cake={cake} size={size} setSize={setSize} />
       </div>
 
       <div className="product__actions">

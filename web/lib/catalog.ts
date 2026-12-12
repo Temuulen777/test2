@@ -29,6 +29,24 @@ export const priceOf = (cake: Cake, size: Size) => (size === 15 ? cake.price15 :
 export const slicesOf = (size: Size) => (size === 15 ? "4–5" : "8–10");
 export const srcOf = (p: string) => (/^https:\/\//.test(p) ? p : "/assets/" + p);
 export const photoUrl = (cake: Cake) => srcOf(cake.photo);
+
+// Colour of the cloth behind each cake in its main photo (sampled from the photos, 2026-12-10).
+// Dark mode paints the chosen size / day / time in it. bg = fill, ink = text on it.
+const TINTS = {
+  blue: { bg: "#a8cfe6", ink: "#0e2433" },
+  red: { bg: "#e0322a", ink: "#ffffff" },
+  green: { bg: "#93ab7a", ink: "#14210d" },
+} as const;
+const TINT_OF: Record<string, keyof typeof TINTS> = {
+  "choco-blue-velvet": "blue", "gangnam-passion": "blue", "red-velvet": "blue",
+  matilda: "red", oreo: "red", "oreo-cheese": "red",
+  "real-tiramisu": "green", "rich-cheese": "green", strawberry: "green",
+};
+/** CSS variables for a cake's tint; new cakes keep the site red */
+export const tintOf = (slug: string) => {
+  const t = TINTS[TINT_OF[slug]];
+  return t ? ({ "--tint": t.bg, "--tint-ink": t.ink } as React.CSSProperties) : undefined;
+};
 /** Our own WebP photos come with a 600px copy ("cake-1.webp" → "cake-1-sm.webp"): lets lists load the small one */
 export const srcSetOf = (p: string) =>
   /^cake-\d+(-\d+)?\.webp$/.test(p) ? `${srcOf(p.replace(/\.webp$/, "-sm.webp"))} 600w, ${srcOf(p)} 1200w` : undefined;

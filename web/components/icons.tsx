@@ -29,7 +29,7 @@ export const ArrowIcon = ({ size = 18 }: P) => <svg {...line(size, 2)}><path d="
 export const CartIcon = ({ size = 20 }: P) => (
   <svg {...line(size)}><path d="M3 4h2l2.4 11h11.2L21 7H6.2" /><circle cx="9" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></svg>
 );
-export const ShareIcon = ({ size = 18 }: P) => <svg {...line(size, 2)}><path d="M15 5l6 6-6 6" /><path d="M21 11H11a7 7 0 0 0-7 7v1" /></svg>;
+export const ShareIcon = ({ size = 18 }: P) => <svg {...line(size, 2)}><path d="M12 3v12" /><path d="M7.5 7.5L12 3l4.5 4.5" /><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16" /></svg>;
 export const FlameIcon = ({ size = 14 }: P) => (
   <svg {...line(size, 2)}><path d="M12 22c4 0 7-2.7 7-6.8 0-3.4-2.2-5.6-3.6-7.2-.4 2-1.4 3.2-2.6 3.7C13.5 8 12.5 4.6 9.5 2c.3 3.4-1.6 5.6-3.1 7.4C5 11.1 5 12.8 5 15.2 5 19.3 8 22 12 22z" /></svg>
 );

@@ -1,46 +1,31 @@
 "use client";
-// One map with every branch pinned (Leaflet + OpenStreetMap tiles, no API key; dark mode dims them in CSS).
-// Leaflet loads only when the map comes near the screen, so the page stays light.
+// One Google map with every Coffee Namu branch. Loads only when it comes near the screen.
+// MY_MAPS_ID set: the shop's own Google My Maps map (only our 8 pins, clean base map).
+// Empty: a keyless Google Maps search for "Coffee Namu" (also shows Google's other places).
 import { useEffect, useRef, useState } from "react";
-import "leaflet/dist/leaflet.css";
 
-export type MapPin = { id: string; no: number; name: string; desc: string; lat: number; lng: number; url: string };
+/** The "mid" from the My Maps embed link: https://www.google.com/maps/d/embed?mid=… */
+const MY_MAPS_ID = "";
 
-export function BranchMap({ pins, linkText, label }: { pins: MapPin[]; linkText: string; label: string }) {
+export function BranchMap({ label, lang }: { label: string; lang: string }) {
   const box = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
+  const [src, setSrc] = useState("");
 
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "400px" });
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const zoom = innerWidth < 640 ? 12 : 13; // phones: one step out so every pin fits
+      setSrc(MY_MAPS_ID ? `https://www.google.com/maps/d/embed?mid=${MY_MAPS_ID}&ehbc=2E312F&hl=${lang === "en" ? "en" : "mn"}`
+        : `https://maps.google.com/maps?q=${encodeURIComponent("Coffee Namu")}&ll=47.906,106.918&z=${zoom}&hl=${lang === "en" ? "en" : "mn"}&output=embed`);
+    }, { rootMargin: "400px" });
     io.observe(box.current!);
     return () => io.disconnect();
-  }, []);
+  }, [lang]);
 
-  useEffect(() => {
-    if (!near) return;
-    let map: import("leaflet").Map | undefined;
-    let gone = false;
-    import("leaflet").then((L) => {
-      if (gone || !box.current) return;
-      map = L.map(box.current, { scrollWheelZoom: false, attributionControl: true, zoomControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-      const icon = (no: number) => L.divIcon({
-        className: "map-pin",
-        html: `<span class="map-pin__dot"><b>${no}</b></span>`,
-        iconSize: [34, 34], iconAnchor: [17, 40], popupAnchor: [0, -38],
-      });
-      for (const p of pins) {
-        L.marker([p.lat, p.lng], { icon: icon(p.no), title: p.name, alt: p.name }).addTo(map)
-          .bindPopup(`<b>${esc(p.name)}</b><span>${esc(p.desc)}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(linkText)} ↗</a>`, { className: "map-pop" });
-      }
-      map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number])), { padding: [36, 36] });
-    });
-    return () => { gone = true; map?.remove(); };
-  }, [near, pins, linkText]);
-
-  return <div ref={box} className="branch-map" role="region" aria-label={label} />;
+  return (
+    <div ref={box} className="branch-map">
+      {src && <iframe src={src} title={label} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />}
+    </div>
+  );
 }

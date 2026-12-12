@@ -24,8 +24,8 @@ let token: { value: string; until: number } | null = null;
 async function getToken(): Promise<string> {
   if (token && Date.now() < token.until) return token.value;
   const body = new URLSearchParams({
-    client_id: env("POCKET_CLIENT_ID"),
-    client_secret: env("POCKET_CLIENT_SECRET"),
+    client_id: env("POCKET_CLIENT_ID").trim(), // a pasted key can carry a space or line break
+    client_secret: env("POCKET_CLIENT_SECRET").trim(),
     grant_type: "client_credentials",
   });
   // The guide has /realms/…; older Keycloak hosts still answer only under /auth/realms/…
@@ -43,6 +43,38 @@ async function getToken(): Promise<string> {
     return token.value;
   }
   throw new Error("Pocket token: endpoint not found");
+}
+
+/** Admin check: do our keys sign in to Pocket — on production, and on staging (maybe they are test keys)?
+ *  Never returns the keys; only their length and whether they had spaces around them. */
+export async function pocketCheck() {
+  const id = env("POCKET_CLIENT_ID"), secret = env("POCKET_CLIENT_SECRET");
+  const has = { client_id: !!id, client_secret: !!secret, terminal_id: !!env("POCKET_TERMINAL_ID") };
+  const shape = {
+    id_length: id.trim().length, secret_length: secret.trim().length,
+    spaces_trimmed: id !== id.trim() || secret !== secret.trim(),
+  };
+  if (!has.client_id || !has.client_secret) return { ok: false, has, shape, error: "Түлхүүр Cloudflare-д ороогүй" };
+  const body = new URLSearchParams({ client_id: id.trim(), client_secret: secret.trim(), grant_type: "client_credentials" });
+  const tries: Record<string, string> = {};
+  for (const [name, h] of Object.entries(HOSTS)) {
+    for (const prefix of ["", "/auth"]) {
+      try {
+        const res = await fetch(`${h.sso}${prefix}/realms/invescore/protocol/openid-connect/token`, {
+          method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, signal: AbortSignal.timeout(10_000),
+        });
+        if (res.status === 404) continue;
+        const d = (await res.json().catch(() => ({}))) as { access_token?: string; error_description?: string };
+        tries[name] = res.ok && d.access_token ? "OK" : `${res.status} ${d.error_description ?? ""}`.trim();
+      } catch (e) {
+        tries[name] = (e as Error).message;
+      }
+      break;
+    }
+  }
+  token = null;
+  const using = env("POCKET_ENV") === "staging" ? "staging" : "production";
+  return { ok: tries[using] === "OK", using, tries, has, shape };
 }
 
 async function call<T>(path: string, init: { method: "GET" | "POST"; body?: unknown }): Promise<T> {

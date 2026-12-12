@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { branchOrder, branches, cakeBySlug, priceOf, slicesOf, tugrik } from "@/lib/catalog";
+import { branchOrder, branches, cakeBySlug, priceOf, slicesOf, tintOf, tugrik } from "@/lib/catalog";
 import { getCakes } from "@/lib/server/cakes";
 import { isLang, t as tr, type Lang } from "@/lib/i18n";
 import { ProductBuy, ProductGallery, ProductLayer, Similar } from "@/components/product";
@@ -24,26 +24,24 @@ export default async function CakePage({ params }: PageProps<"/[lang]/cakes/[slu
       <div className="product__inner">
         <ProductGallery cake={cake} />
 
-        <div className="product__details">
+        <div className="product__details" style={tintOf(cake.slug)}>
           <ProductBuy cake={cake}>
             <div className="product__desc">
               <p>{t("🎄 12-р сарын 30, 31-нд авах шинэ жилийн бялууны урьдчилсан захиалга эхэллээ. Хүргэлтгүй тул өөрт ойр салбараасаа очиж авна уу.")}</p>
             </div>
           </ProductBuy>
 
-          <div className="paylater">
-            <div className="paylater__card">
-              <img src="/assets/pocket.png" alt="Pocket" width={48} height={45} />
-              <div><b>{t("Pocket урьдчилгаагүй хувааж төл")}</b><span>{t("Урьдчилгаагүй, шимтгэлгүй 30-90 хоногт 2-6 хувааж төл.")}</span></div>
-            </div>
-            <div className="paylater__card">
-              <img src="/assets/storepay.jpg" alt="StorePay" width={48} height={48} />
-              <div><b>StorePay</b><span>{t("Ашиглан 4 хуваан төлөх боломжтой")}</span></div>
-            </div>
+          <div className="paylater paylater--line">
+            <b className="paylater__title">{t("Хувааж төлөх")}</b>
+            <span className="paylater__item"><img src="/assets/pocket.png" alt="" width={24} height={22} /><b>Pocket</b> {t("2–6 удаа")}</span>
+            <span className="paylater__item"><img src="/assets/storepay.jpg" alt="" width={24} height={24} /><b>StorePay</b> {t("4 удаа")}</span>
           </div>
 
-          <details className="product__info" open>
-            <summary>{t("Дэлгэрэнгүй мэдээлэл")}</summary>
+          <details className="product__info">
+            <summary>
+              <span className="product__info-head"><b>{t("Дэлгэрэнгүй мэдээлэл")}</b><small>{t("Онцлог, хэмжээ, тэжээллэг чанар, санамж")}</small></span>
+              <span className="product__info-toggle"><span className="when-closed">{t("Дэлгэх")}</span><span className="when-open">{t("Хураах")}</span></span>
+            </summary>
             <div className="product__info-body">
               {cake.feature && (
                 <div>

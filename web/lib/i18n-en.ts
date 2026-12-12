@@ -2,6 +2,19 @@
 // t("Сагс") gives "Cart" in English and "Сагс" in Mongolian.
 
 export const EN: Record<string, string> = {
+  "Онцлог, хэмжээ, тэжээллэг чанар, санамж": "Features, sizes, nutrition, notes",
+  "Дэлгэх": "Show",
+  "Хэмжээгээ сонгоно уу": "Choose a size",
+  "Авах өдрөө сонгоно уу": "Choose a pickup day",
+  "Авах цагаа сонгоно уу": "Choose a pickup time",
+  "Авах салбараа сонгоно уу": "Choose a pickup branch",
+  "Захиалгын сонголт": "Your choices",
+  "Өмнөх алхам": "Previous step",
+  "Дараах": "Next",
+  "Болсон": "Done",
+  "2–6 удаа": "2–6 payments",
+  "4 удаа": "4 payments",
+  "Хураах": "Hide",
   "Энэ салбарын бялуу дууссан. Өөр салбар сонгоно уу": "This branch is sold out. Please pick another branch",
   "дууссан": "sold out",
   "Захиалгын баталгааг имэйл рүү тань илгээлээ. Ирээгүй бол Spam хавтсаа шалгаарай.": "We e-mailed your order confirmation. If it is not there, check your Spam folder.",
